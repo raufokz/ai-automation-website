@@ -38,11 +38,24 @@ function parseDatabaseUrl(value: string | undefined): ParsedUrl {
 
 const fromUrl = parseDatabaseUrl(process.env.DATABASE_URL);
 
-export const DB_HOST = process.env.MYSQL_HOST ?? fromUrl.host ?? "127.0.0.1";
-export const DB_PORT = Number(process.env.MYSQL_PORT ?? fromUrl.port ?? 3306);
-export const DB_USER = process.env.MYSQL_USER ?? fromUrl.user ?? "root";
-export const DB_PASSWORD = process.env.MYSQL_PASSWORD ?? fromUrl.password ?? "";
-export const DB_NAME = process.env.MYSQL_DATABASE ?? fromUrl.database ?? "flowmind";
+// A hosting panel can leave MYSQL_* entries behind, empty or copied from
+// .env.example, so a usable DATABASE_URL wins over all of them.
+const settings: ParsedUrl = fromUrl.database
+  ? fromUrl
+  : {
+      host: process.env.MYSQL_HOST || undefined,
+      port: Number(process.env.MYSQL_PORT) || undefined,
+      user: process.env.MYSQL_USER || undefined,
+      password: process.env.MYSQL_PASSWORD || undefined,
+      database: process.env.MYSQL_DATABASE || undefined,
+    };
+
+// "localhost" can resolve to ::1, which MySQL accounts often do not allow.
+export const DB_HOST = settings.host === "localhost" ? "127.0.0.1" : (settings.host ?? "127.0.0.1");
+export const DB_PORT = settings.port ?? 3306;
+export const DB_USER = settings.user ?? "root";
+export const DB_PASSWORD = settings.password ?? "";
+export const DB_NAME = settings.database ?? "flowmind";
 export const DB_CONNECTION_LIMIT = Number(process.env.MYSQL_CONNECTION_LIMIT ?? 10);
 
 /** True when a database is configured (and therefore demo mode is off). */

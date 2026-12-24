@@ -6,6 +6,7 @@ data.db-journal
 data.db-wal
 data.db-shm
 .env.*
+*.env
 !.env.example
 
 # Files people uploaded through the running site
