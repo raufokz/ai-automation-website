@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Case studies — AI Automation Services{% endblock %}
+{% block description %}Verified client outcomes only. Read our publication policy and what counts as evidence.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="kicker" data-reveal>Case studies</span>
+    <h1 class="display max-80" data-reveal data-delay="1">Outcomes, only when they are real.</h1>
+    <p class="lead" data-reveal data-delay="2">A case study is published here only after the client approves the wording and the numbers are traced to an agreed baseline. Anything unverified stays out of the public site.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    {% if case_studies %}
+    <div class="grid grid-2">
+      {% for case in case_studies %}
+      <div class="card case-card" data-reveal data-delay="{{ loop.index }}">
+        <div class="flex between mb-2">
+          <div class="case-metric">{{ case.metric }}</div>
+          <span class="chip lime">Verified</span>
+        </div>
+        <span class="chip" style="align-self:flex-start">{{ case.metric_label }}</span>
+        <blockquote>“{{ case.quote }}”</blockquote>
+        <div class="case-person">
+          {% if case.avatar %}<img src="/{{ case.avatar }}" alt="" />{% endif %}
+          <div><strong>{{ case.name }}</strong><span>{{ case.role }}</span></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state max-80 mx-auto" data-reveal>
+      <div class="card-icon"><svg class="icon"><use href="#i-shield"/></svg></div>
+      <h2 style="font-size:1.6rem">No verified case studies are published yet.</h2>
+      <p class="lead">We are working with our first cohort of clients. When outcomes are measured and approved, they will appear here with the baseline, the time period and the exact scope — not a cropped screenshot and a percentage.</p>
+      <div class="btn-row mt-3" style="justify-content:center">
+        <a class="btn btn-primary" href="/book">Become an early client</a>
+        <a class="btn btn-ghost" href="/how-it-works">See how delivery works</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="split">
+      <div data-reveal="left">
+        <span class="kicker">Publication policy</span>
+        <h2 class="display">What counts as evidence.</h2>
+        <p class="lead">This is deliberately strict. It also means any case study you do see has passed a real review.</p>
+      </div>
+      <div class="grid" data-reveal="right">
+        <div class="card"><h3 style="font-size:1rem">A baseline was agreed first</h3><p class="text-sm">The metric, its starting value and the measurement window were documented before the automation went live.</p></div>
+        <div class="card"><h3 style="font-size:1rem">The client approved the wording</h3><p class="text-sm">Names, roles, quotes and the exact numbers were reviewed and approved for publication.</p></div>
+        <div class="card"><h3 style="font-size:1rem">The scope is stated</h3><p class="text-sm">We describe what was built and what it did not cover, so the result is not generalised beyond the work performed.</p></div>
+        <div class="card"><h3 style="font-size:1rem">The data is retained</h3><p class="text-sm">The underlying run history and measurement notes are kept so the claim can be re-checked later.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="center max-70 mx-auto" data-reveal>
+      <h2 class="display">Want to see the platform instead?</h2>
+      <p class="lead">We can walk through the workflow builder, the approval queue, the run logs and the credit ledger on a live workspace — without inventing a customer story.</p>
+      <div class="btn-row mt-3" style="justify-content:center">
+        <a class="btn btn-primary" href="/book">Book a walkthrough</a>
+        <a class="btn btn-ghost" href="/workflow-templates">Inspect templates</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

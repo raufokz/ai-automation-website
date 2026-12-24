@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ service.title }} — AI Automation Services{% endblock %}
+{% block description %}{{ service.blurb }}{% endblock %}
+{% block og_title %}{{ service.title }} — AI Automation Services{% endblock %}
+{% block og_description %}{{ service.blurb }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="flex text-sm text-muted mb-2" style="gap:8px">
+      <a href="/services">Services</a><span>/</span><span>{{ service.title }}</span>
+    </div>
+    <div class="split">
+      <div>
+        <div class="card-icon" style="margin-bottom:20px"><img src="/{{ service.icon }}" alt="" onerror="this.src='/images/logo.png'" /></div>
+        <h1 class="display" data-reveal>{{ service.title }}</h1>
+        <p class="lead" data-reveal data-delay="1">{{ service.blurb }}</p>
+        <div class="btn-row mt-3" data-reveal data-delay="2">
+          <a class="btn btn-primary" href="/book?topic={{ service.title|urlencode }}">Discuss this service</a>
+          <a class="btn btn-ghost" href="/contact">Ask a question</a>
+        </div>
+      </div>
+      <div class="card glass" data-reveal="right">
+        <span class="kicker" style="margin-bottom:10px">Starting scope</span>
+        <div class="price-amount" style="margin-top:0">{{ service.price }}</div>
+        {% if service.price_sub %}<p class="text-sm text-muted">{{ service.price_sub }}</p>{% endif %}
+        <div class="divider-line"></div>
+        <ul style="list-style:none;padding:0;margin:0">
+          <li style="display:flex;gap:10px;margin-bottom:11px"><svg class="icon text-cyan" style="margin-top:3px"><use href="#i-check"/></svg><span>Discovery workshop and scoped build plan</span></li>
+          <li style="display:flex;gap:10px;margin-bottom:11px"><svg class="icon text-cyan" style="margin-top:3px"><use href="#i-check"/></svg><span>Implementation against your existing tools</span></li>
+          <li style="display:flex;gap:10px;margin-bottom:11px"><svg class="icon text-cyan" style="margin-top:3px"><use href="#i-check"/></svg><span>Monitoring, retries and error alerting</span></li>
+          <li style="display:flex;gap:10px"><svg class="icon text-cyan" style="margin-top:3px"><use href="#i-check"/></svg><span>Documentation and team handover</span></li>
+        </ul>
+        <p class="text-xs text-muted mt-3" style="margin-bottom:0">Final pricing is confirmed after the audit. No charge until you approve a written scope.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid-3">
+      <div class="card" data-reveal>
+        <div class="card-icon"><svg class="icon"><use href="#i-clock"/></svg></div>
+        <h3 style="font-size:1.05rem">Typical timeline</h3>
+        <p class="text-sm">Pilot builds target roughly two weeks from approved scope to live run, depending on access to systems and data. The audit gives you a specific estimate.</p>
+      </div>
+      <div class="card" data-reveal data-delay="1">
+        <div class="card-icon"><svg class="icon"><use href="#i-layers"/></svg></div>
+        <h3 style="font-size:1.05rem">What you provide</h3>
+        <p class="text-sm">Sample data, read access to the relevant tools, and one operational owner who can validate behaviour. We handle the rest.</p>
+      </div>
+      <div class="card" data-reveal data-delay="2">
+        <div class="card-icon"><svg class="icon"><use href="#i-shield"/></svg></div>
+        <h3 style="font-size:1.05rem">How risk is handled</h3>
+        <p class="text-sm">Read-only first, confidence gates on AI output, human approval for irreversible actions, and a rollback plan documented before launch.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="split">
+      <div data-reveal="left">
+        <span class="kicker">Delivery loop</span>
+        <h2 class="display">How a {{ service.title|lower }} engagement runs.</h2>
+        <p class="lead">The same four stages apply to every service line, so you always know what happens next.</p>
+        <a class="link-arrow mt-2" href="/how-it-works">See the full process <svg class="icon"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="steps" data-reveal="right">
+        <div class="step"><div class="step-num">01</div><div><h3>Audit &amp; scope</h3><p>Confirm the workflow, success metric, data sources and failure modes.</p></div></div>
+        <div class="step"><div class="step-num">02</div><div><h3>Build in your stack</h3><p>Implement the automation with test fixtures and a safe staging path.</p></div></div>
+        <div class="step"><div class="step-num">03</div><div><h3>Launch &amp; monitor</h3><p>Go live with alerting, review queues and a documented rollback.</p></div></div>
+        <div class="step"><div class="step-num">04</div><div><h3>Tune &amp; hand over</h3><p>Measure against the baseline, tune prompts and rules, and train your team.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if others %}
+<section class="section">
+  <div class="container">
+    <div class="flex between mb-3" data-reveal>
+      <h2 class="display" style="font-size:1.8rem;margin:0">Other service lines</h2>
+      <a class="link-arrow text-sm" href="/services">All services <svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="grid grid-3">
+      {% for other in others %}
+      <a class="card card-lift service-card" href="/services/{{ other.slug }}" data-reveal data-delay="{{ loop.index }}">
+        <div class="card-icon"><img src="/{{ other.icon }}" alt="" onerror="this.src='/images/logo.png'" /></div>
+        <h3 style="font-size:1.02rem">{{ other.title }}</h3>
+        <p class="text-sm">{{ other.blurb }}</p>
+        <div class="price"><strong>{{ other.price }}</strong></div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section-tight">
+  <div class="container">
+    <div class="cta-band" data-reveal="scale">
+      <h2>Talk through {{ service.title|lower }} on a real workflow.</h2>
+      <p>Bring one process and its edge cases. We will tell you what is automatable now, what needs cleanup first, and what it would take.</p>
+      <div class="btn-row"><a class="btn btn-primary btn-lg" href="/book?topic={{ service.title|urlencode }}">Book a free audit <svg class="icon"><use href="#i-arrow"/></svg></a></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

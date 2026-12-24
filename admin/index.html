@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Admin — AI Automation Services</title>
+<link rel="icon" type="image/png" href="/images/logo.png" />
+<link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+
+<!-- ══════════ LOGIN VIEW ══════════ -->
+<div class="login-wrap" id="loginView">
+  <form class="login-card" id="loginForm">
+    <img src="/images/logo.png" alt="" class="login-logo" />
+    <h1>Team Sign In</h1>
+    <p>AI Automation Services — control panel</p>
+    <label>Email<input type="email" id="loginEmail" required autocomplete="username" placeholder="admin@ai-automation-services.io" /></label>
+    <label>Password<input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••••" /></label>
+    <button type="submit" class="btn-primary" id="loginBtn">Sign in</button>
+    <p class="login-error" id="loginError" role="alert"></p>
+  </form>
+</div>
+
+<!-- ══════════ APP VIEW ══════════ -->
+<div class="app" id="appView" hidden>
+  <aside class="sidebar">
+    <div class="side-brand">
+      <img src="/images/logo.png" alt="" />
+      <div><strong>AI Automation Services</strong><span id="adminEmail">admin</span></div>
+    </div>
+    <nav class="side-nav" id="sideNav">
+      <button data-view="dashboard" class="active">📊 Dashboard</button>
+      <div class="nav-label">Platform</div>
+      <button data-view="clients">🏢 Clients &amp; workspaces</button>
+      <button data-view="bookings">📅 Bookings <span class="pill" id="bookingsPill" hidden>0</span></button>
+      <button data-view="requests">📝 Requests &amp; quotes <span class="pill" id="requestsPill" hidden>0</span></button>
+      <button data-view="projects">📁 Projects</button>
+      <button data-view="support">🎧 Support <span class="pill" id="supportPill" hidden>0</span></button>
+      <button data-view="agents">🤖 AI agents</button>
+      <button data-view="flows">🧬 Flow builder</button>
+      <button data-view="integrations">🔌 Integrations</button>
+      <button data-view="billing">💰 Billing &amp; credits</button>
+      <div class="nav-label">Marketing site</div>
+      <button data-view="leads">📥 Leads <span class="pill" id="leadsPill">0</span></button>
+      <button data-view="whatsapp">💬 WhatsApp</button>
+      <button data-view="skills">🧩 Skills</button>
+      <button data-view="workflows">📚 Workflow templates</button>
+      <button data-view="reviews">✅ Reviews <span class="pill" id="reviewsPill">0</span></button>
+      <button data-view="services">🧩 Services</button>
+      <button data-view="plans">💳 Pricing</button>
+      <button data-view="faqs">❓ FAQs</button>
+      <button data-view="case_studies">🏆 Case studies</button>
+      <button data-view="settings">⚙️ Site settings</button>
+      <button data-view="automation">⚙️ Automation</button>
+      <div class="nav-label">Operations</div>
+      <button data-view="audit">🧾 Audit log</button>
+      <button data-view="health">🩺 Health</button>
+    </nav>
+    <div class="side-foot">
+      <a href="/" target="_blank" rel="noopener">↗ View live site</a>
+      <button id="logoutBtn">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="toast" id="toast" role="status"></div>
+
+    <!-- ── Dashboard ── -->
+    <div class="panel" id="defaultPasswordWarning" hidden style="border-color:rgba(255,138,138,.45);margin-bottom:1rem">
+      <p>⚠ This admin account still uses the default password, which is published in the README.
+        <button class="btn-ghost" type="button" id="fixPasswordBtn">Change it now</button></p>
+    </div>
+
+    <section class="view" id="view-dashboard">
+      <header class="view-head"><h2>Dashboard</h2><button class="btn-ghost" data-refresh="dashboard">↻ Refresh</button></header>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="panel-row">
+        <div class="panel"><h3>Leads by status</h3><div id="statusBars"></div></div>
+        <div class="panel"><h3>Recent activity</h3><ul class="activity-list" id="activityList"></ul></div>
+      </div>
+      <div class="panel"><h3>Latest leads</h3><div class="table-wrap"><table id="dashLeadsTable"><thead><tr><th>When</th><th>Name</th><th>Company</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
+    </section>
+
+    <!-- ── Clients & workspaces ── -->
+    <section class="view" id="view-clients" hidden>
+      <header class="view-head"><h2>Clients &amp; workspaces</h2><button class="btn-ghost" data-refresh="clients">↻ Refresh</button></header>
+      <p class="hint">Every workspace is isolated. Credits are the source of truth and every manual adjustment writes a ledger entry.</p>
+      <div class="stat-grid" id="clientStats"></div>
+      <div class="panel" style="margin-bottom:1rem">
+        <h3>Workspaces</h3>
+        <div class="table-wrap"><table id="orgsTable">
+          <thead><tr><th>Workspace</th><th>Owner</th><th>Plan</th><th>Members</th><th>Projects</th><th>Credits</th><th>Subscription</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <h3>User accounts</h3>
+        <div class="filter-bar"><input type="search" id="userSearch" placeholder="Search name, email or company…" aria-label="Search users" /></div>
+        <div class="table-wrap"><table id="usersTable">
+          <thead><tr><th>User</th><th>Company</th><th>Workspace role</th><th>System role</th><th>Status</th><th>Last login</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ── Bookings ── -->
+    <section class="view" id="view-bookings" hidden>
+      <header class="view-head"><h2>Consultations</h2>
+        <div class="row-actions">
+          <select id="bookingFilter" class="status-select" aria-label="Filter bookings">
+            <option value="">All statuses</option><option value="pending">pending</option><option value="confirmed">confirmed</option><option value="completed">completed</option><option value="cancelled">cancelled</option><option value="no_show">no_show</option>
+          </select>
+          <button class="btn-ghost" data-refresh="bookings">↻ Refresh</button>
+        </div>
+      </header>
+      <p class="hint">Confirming a booking queues the confirmation email. Nothing is reported as sent unless the provider accepts it.</p>
+      <div class="table-wrap"><table id="bookingsTable">
+        <thead><tr><th>When</th><th>Who</th><th>Topic</th><th>Slot</th><th>Status</th><th>Created</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <!-- ── Requests & quotes ── -->
+    <section class="view" id="view-requests" hidden>
+      <header class="view-head"><h2>Requests &amp; quotations</h2><button class="btn-ghost" data-refresh="requests">↻ Refresh</button></header>
+      <p class="hint">A request is not a deal. Send a quotation to set a scoped amount; the client accepts or rejects it in their portal.</p>
+      <div id="requestsList" class="module-list"></div>
+    </section>
+
+    <!-- ── Projects ── -->
+    <section class="view" id="view-projects" hidden>
+      <header class="view-head"><h2>Projects &amp; milestones</h2><button class="btn-ghost" data-refresh="projects">↻ Refresh</button></header>
+      <div class="panel" style="margin-bottom:1rem">
+        <h3>Create a project</h3>
+        <form id="projectCreateForm" class="form-grid">
+          <div class="form-row-3">
+            <select id="newProjectOrg" required><option value="">Workspace…</option></select>
+            <input id="newProjectName" placeholder="Project name" required maxlength="200" />
+            <select id="newProjectStatus"><option value="planning">planning</option><option value="in_progress">in_progress</option><option value="review">review</option><option value="completed">completed</option><option value="on_hold">on_hold</option></select>
+          </div>
+          <textarea id="newProjectDesc" rows="2" placeholder="Scope summary" maxlength="4000"></textarea>
+          <div class="form-row-3">
+            <input id="newProjectStart" type="date" aria-label="Start date" />
+            <input id="newProjectDue" type="date" aria-label="Due date" />
+            <button class="btn-primary" type="submit">Create project</button>
+          </div>
+        </form>
+      </div>
+      <div id="projectsList" class="module-list"></div>
+    </section>
+
+    <!-- ── Support ── -->
+    <section class="view" id="view-support" hidden>
+      <header class="view-head"><h2>Support tickets</h2>
+        <div class="row-actions">
+          <select id="ticketFilter" class="status-select" aria-label="Filter tickets">
+            <option value="">All</option><option value="open">open</option><option value="answered">answered</option><option value="resolved">resolved</option><option value="closed">closed</option>
+          </select>
+          <button class="btn-ghost" data-refresh="support">↻ Refresh</button>
+        </div>
+      </header>
+      <div class="split-admin">
+        <div class="panel"><h3>Tickets</h3><div id="supportList" class="mini-list"></div></div>
+        <div id="supportDetail"><div class="panel"><p class="hint">Select a ticket to read the thread.</p></div></div>
+      </div>
+    </section>
+
+    <!-- ── AI agents ── -->
+    <section class="view" id="view-agents" hidden>
+      <header class="view-head"><h2>AI agents &amp; knowledge</h2><button class="btn-ghost" data-refresh="agents">↻ Refresh</button></header>
+      <div class="notice-admin" id="agentAiNote" hidden>AI provider is not configured. Agent tests return <code>setup_required</code> instead of an answer, and knowledge uploads fall back to keyword retrieval.</div>
+      <div class="panel" style="margin-bottom:1rem">
+        <h3>Create an agent</h3>
+        <form id="agentForm" class="form-grid">
+          <div class="form-row-3">
+            <select id="agentOrg" required><option value="">Workspace…</option></select>
+            <input id="agentName" placeholder="Agent name" required maxlength="120" />
+            <input id="agentColor" type="color" value="#00e5ff" aria-label="Agent colour" />
+          </div>
+          <div class="form-row-3">
+            <input id="agentModel" value="gpt-4o-mini" placeholder="Model" maxlength="120" />
+            <input id="agentTemp" type="number" min="0" max="2" step="0.1" value="0.2" aria-label="Temperature" />
+            <input id="agentDomains" placeholder="Allowed domains (comma separated, blank = any)" maxlength="500" />
+          </div>
+          <textarea id="agentInstructions" rows="3" placeholder="System instructions" maxlength="8000"></textarea>
+          <button class="btn-primary" type="submit">Create agent</button>
+        </form>
+      </div>
+      <div id="agentsList" class="module-list"></div>
+    </section>
+
+    <!-- ── Flow builder ── -->
+    <section class="view" id="view-flows" hidden>
+      <header class="view-head"><h2>Workflow builder</h2><button class="btn-ghost" data-refresh="flows">↻ Refresh</button></header>
+      <p class="hint">A linear node list with real execution. Publish validates every required field; runs and approvals are logged below.</p>
+      <div class="panel" style="margin-bottom:1rem">
+        <h3>New workflow</h3>
+        <form id="flowCreateForm" class="form-grid">
+          <div class="form-row-3">
+            <select id="flowBuilderOrg"><option value="">Global (no workspace)</option></select>
+            <input id="flowBuilderName" placeholder="Workflow name" required maxlength="160" />
+            <button class="btn-primary" type="submit">Create workflow</button>
+          </div>
+          <input id="flowBuilderDesc" placeholder="What it does" maxlength="2000" />
+        </form>
+      </div>
+      <div class="split-admin">
+        <div class="panel"><h3>Workflows</h3><div id="flowsList" class="mini-list"></div></div>
+        <div id="flowEditor"><div class="panel"><p class="hint">Select a workflow to edit nodes, run it or inspect its runs.</p></div></div>
+      </div>
+      <div class="panel" style="margin-top:1rem"><h3>Pending human approvals</h3><div id="approvalList" class="mini-list"></div></div>
+    </section>
+
+    <!-- ── Integrations ── -->
+    <section class="view" id="view-integrations" hidden>
+      <header class="view-head"><h2>Integrations</h2><button class="btn-ghost" data-refresh="integrations">↻ Refresh</button></header>
+      <p class="hint">Saving a key marks an integration <code>configured</code>. It only becomes <code>connected</code> after a live connection test succeeds.</p>
+      <div id="integrationsList" class="module-grid"></div>
+    </section>
+
+    <!-- ── Billing ── -->
+    <section class="view" id="view-billing" hidden>
+      <header class="view-head"><h2>Billing &amp; credits</h2><button class="btn-ghost" data-refresh="billing">↻ Refresh</button></header>
+      <div class="notice-admin" id="billingStripeNote" hidden>Stripe is not configured. Plan changes are manual and no checkout can be created.</div>
+      <div class="stat-grid" id="billingStats"></div>
+      <div class="panel" style="margin-bottom:1rem">
+        <h3>Workspace subscriptions</h3>
+        <div class="table-wrap"><table id="billingOrgsTable">
+          <thead><tr><th>Workspace</th><th>Plan</th><th>Subscription</th><th>Credits</th><th>Used</th><th>Period end</th><th>Update</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="panel-row">
+        <div class="panel"><h3>Payment events</h3><div class="table-wrap"><table id="paymentEventsTable"><thead><tr><th>When</th><th>Type</th><th>Provider</th><th>Amount</th></tr></thead><tbody></tbody></table></div></div>
+        <div class="panel"><h3>Usage by workspace</h3><div class="table-wrap"><table id="usageTable"><thead><tr><th>Org</th><th>Kind</th><th>Credits</th><th>Tokens</th></tr></thead><tbody></tbody></table></div></div>
+      </div>
+    </section>
+
+    <!-- ── Audit ── -->
+    <section class="view" id="view-audit" hidden>
+      <header class="view-head"><h2>Audit log</h2><button class="btn-ghost" data-refresh="audit">↻ Refresh</button></header>
+      <div class="filter-bar"><input type="search" id="auditSearch" placeholder="Search action, entity or detail…" aria-label="Search audit log" /></div>
+      <div class="table-wrap"><table id="auditTable">
+        <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Entity</th><th>Detail</th><th>IP</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <!-- ── Health ── -->
+    <section class="view" id="view-health" hidden>
+      <header class="view-head"><h2>System health</h2><button class="btn-ghost" data-refresh="health">↻ Refresh</button></header>
+      <div class="stat-grid" id="healthCards"></div>
+      <div class="panel-row">
+        <div class="panel"><h3>Capabilities</h3><div id="healthCapabilities" class="kv"></div></div>
+        <div class="panel"><h3>Integration status</h3><div class="table-wrap"><table id="healthIntegrations"><thead><tr><th>Key</th><th>Status</th><th>Last verified</th><th>Error</th></tr></thead><tbody></tbody></table></div></div>
+      </div>
+      <div class="panel"><h3>Last automation error</h3><div id="healthError" class="kv"></div></div>
+    </section>
+
+    <!-- ── Leads ── -->
+    <section class="view" id="view-leads" hidden>
+      <header class="view-head"><h2>Leads</h2><span><a class="btn-ghost" href="/api/admin/leads/export.csv" download style="text-decoration:none;display:inline-block">⬇ Export CSV</a> <button class="btn-ghost" data-refresh="leads">↻ Refresh</button></span></header>
+      <div class="filter-bar">
+        <div class="status-filters" id="statusFilters">
+          <button data-status="" class="active">All</button>
+          <button data-status="new">New</button>
+          <button data-status="contacted">Contacted</button>
+          <button data-status="qualified">Qualified</button>
+          <button data-status="won">Won</button>
+          <button data-status="lost">Lost</button>
+        </div>
+        <input type="search" id="leadSearch" placeholder="Search name, company, email, bottleneck…" aria-label="Search leads" />
+      </div>
+      <div class="table-wrap"><table id="leadsTable">
+        <thead><tr><th>Received</th><th>Name</th><th>Company</th><th>Team</th><th>Bottleneck</th><th>Value $</th><th>Status</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <!-- ── WhatsApp ── -->
+    <section class="view" id="view-whatsapp" hidden>
+      <header class="view-head"><h2>WhatsApp console</h2><button class="btn-ghost" data-refresh="whatsapp">↻ Refresh</button></header>
+      <div class="panel-row">
+        <div class="panel">
+          <h3>Workspaces &amp; quota</h3>
+          <div id="waWorkspaces" class="ws-list"></div>
+          <form id="newWorkspaceForm" class="form-grid">
+            <input name="name" placeholder="Workspace name" required maxlength="120" />
+            <input name="owner_email" type="email" placeholder="Owner email" maxlength="160" />
+            <input name="message_quota" type="number" min="0" value="500" placeholder="Monthly quota" />
+            <select name="plan"><option value="free">free</option><option value="standard">standard</option><option value="pro">pro</option><option value="enterprise">enterprise</option></select>
+            <button class="btn-primary" type="submit">+ Add workspace</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Meta webhook status</h3>
+          <div id="waWebhook" class="kv"></div>
+          <p class="hint" style="margin-top:.7rem">Outbound uses the Meta Cloud API when a token + phone number ID are configured. Otherwise every message is stored with status <code>queued</code> — never faked as sent.</p>
+        </div>
+      </div>
+      <div class="panel-row">
+        <div class="panel"><h3>Contacts</h3>
+          <div class="table-wrap"><table id="waContactsTable"><thead><tr><th>Phone</th><th>Name</th><th>Tags</th><th>Last seen</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="panel"><h3>Thread</h3><div id="waThread" class="wa-thread">Select a contact to view the conversation.</div></div>
+      </div>
+      <div class="panel-row">
+        <div class="panel"><h3>Send a message</h3>
+          <form id="waSendForm" class="form-grid">
+            <select id="waSendWorkspace" required></select>
+            <input id="waSendPhone" placeholder="+15551234567" required />
+            <textarea id="waSendBody" rows="3" placeholder="Message body" required maxlength="4000"></textarea>
+            <button class="btn-primary" type="submit">Send message</button>
+          </form>
+          <p class="hint" id="waSendState"></p>
+        </div>
+        <div class="panel"><h3>Flows</h3><div id="waFlows"></div></div>
+      </div>
+      <div class="panel">
+        <h3>Flow editor</h3>
+        <p class="hint">Trigger keywords → actions: <code>reply</code>, <code>ai_reply</code> (confidence-gated), <code>tag</code>, <code>create_lead</code>.</p>
+        <form id="flowForm" class="form-grid">
+          <input id="flowName" placeholder="Flow name" required maxlength="120" />
+          <select id="flowWorkspace"></select>
+          <textarea id="flowNodes" rows="8" class="mono" placeholder='{"trigger":{"keywords":["pricing"],"match":"contains"},"actions":[{"type":"reply","text":"..."}]}'></textarea>
+          <div class="webhook-row"><button class="btn-primary" type="submit">Save flow</button><button class="btn-ghost" type="button" id="flowTemplateBtn">Insert example</button></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ── Skills ── -->
+    <section class="view" id="view-skills" hidden>
+      <header class="view-head"><h2>Skill registry</h2><button class="btn-ghost" data-refresh="skills">↻ Refresh</button></header>
+      <p class="hint">Program-controlled: the AI may only choose from registered skills, and code validates + executes every step.</p>
+      <div class="panel">
+        <h3>Register a skill</h3>
+        <form id="skillForm" class="form-grid">
+          <input id="skillName" placeholder="skill_name" pattern="[a-zA-Z0-9_]+" required maxlength="60" />
+          <input id="skillDescription" placeholder="What it does" maxlength="500" />
+          <textarea id="skillSchema" rows="3" class="mono">{"type":"object","properties":{},"required":[]}</textarea>
+          <label class="check-row"><input type="checkbox" id="skillAI" /> Requires AI</label>
+          <button class="btn-primary" type="submit">Register skill</button>
+        </form>
+      </div>
+      <div class="table-wrap"><table id="skillsTable"><thead><tr><th>Skill</th><th>Description</th><th>Requires AI</th><th>Payload schema</th><th>Active</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- ── Workflows ── -->
+    <section class="view" id="view-workflows" hidden>
+      <header class="view-head"><h2>Workflow templates</h2><button class="btn-ghost" id="importDagBtn">⇩ Import DAG files</button></header>
+      <p class="hint">AI plans are cached as <code>inactive</code> templates. Approve one and matching requests reuse it with no planning call.</p>
+      <div class="table-wrap"><table id="workflowsTable"><thead><tr><th>Template</th><th>Steps</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- ── Reviews ── -->
+    <section class="view" id="view-reviews" hidden>
+      <header class="view-head"><h2>Human review queue</h2><button class="btn-ghost" data-refresh="reviews">↻ Refresh</button></header>
+      <p class="hint">Every AI-generated send below the confidence threshold waits here. Nothing is sent until you approve it.</p>
+      <div id="reviewsList" class="review-list"></div>
+    </section>
+
+    <!-- ── Generic resource views ── -->
+    <section class="view" id="view-services" hidden>
+      <header class="view-head"><h2>Services</h2><button class="btn-primary" data-add="services">+ Add service</button></header>
+      <div class="table-wrap"><table id="table-services"><thead></thead><tbody></tbody></table></div>
+    </section>
+    <section class="view" id="view-plans" hidden>
+      <header class="view-head"><h2>Pricing plans</h2><button class="btn-primary" data-add="plans">+ Add plan</button></header>
+      <div class="table-wrap"><table id="table-plans"><thead></thead><tbody></tbody></table></div>
+    </section>
+    <section class="view" id="view-faqs" hidden>
+      <header class="view-head"><h2>FAQs</h2><button class="btn-primary" data-add="faqs">+ Add FAQ</button></header>
+      <div class="table-wrap"><table id="table-faqs"><thead></thead><tbody></tbody></table></div>
+    </section>
+    <section class="view" id="view-case_studies" hidden>
+      <header class="view-head"><h2>Case studies</h2><button class="btn-primary" data-add="case_studies">+ Add case study</button></header>
+      <div class="table-wrap"><table id="table-case_studies"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- ── Settings ── -->
+    <section class="view" id="view-settings" hidden>
+      <header class="view-head"><h2>Site Settings</h2><button class="btn-primary" data-save-settings>Save changes</button></header>
+      <p class="hint">Everything here updates the live public site instantly.</p>
+      <div class="settings-grid" id="settingsForm"></div>
+      <div class="panel" style="margin-top:1.4rem">
+        <h3>Admin password</h3>
+        <p class="hint">At least 10 characters. You stay signed in on this browser.</p>
+        <form class="settings-grid" id="passwordForm">
+          <label>Current password<input type="password" name="current" autocomplete="current-password" required /></label>
+          <label>New password<input type="password" name="password" autocomplete="new-password" minlength="10" required /></label>
+          <label>Repeat new password<input type="password" name="confirm" autocomplete="new-password" minlength="10" required /></label>
+          <div class="full"><button class="btn-primary" type="submit">Change password</button></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ── Automation ── -->
+    <section class="view" id="view-automation" hidden>
+      <header class="view-head"><h2>Automation</h2><button class="btn-ghost" data-refresh="automation">↻ Refresh</button></header>
+      <div class="panel">
+        <h3>What happens on every form submission</h3>
+        <ol class="auto-steps">
+          <li>Lead is validated and stored in the database (status: <code>new</code>)</li>
+          <li>Activity is logged and you get it in Dashboard → Recent activity</li>
+          <li>Webhook fires with the full lead payload (Zapier / Make / n8n / your endpoint)</li>
+          <li>Acknowledgement email is sent (or queued if SMTP is not configured)</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>Webhook</h3>
+        <p class="hint">Create a Zap/Scenario with a “Webhooks → Catch Hook” trigger, paste the URL below, save, then hit “Send test event”. Point it at Slack/Notion/Sheets/CRM — your call.</p>
+        <div class="webhook-row">
+          <input type="url" id="webhookUrl" placeholder="https://hooks.zapier.com/hooks/catch/…" aria-label="Webhook URL" />
+          <button class="btn-primary" id="saveWebhookBtn">Save</button>
+          <button class="btn-ghost" id="testWebhookBtn">Send test event</button>
+        </div>
+        <p class="hint" id="webhookState"></p>
+      </div>
+      <div class="panel-row">
+        <div class="panel"><h3>Automation log</h3><div class="table-wrap"><table id="autoLogTable"><thead><tr><th>When</th><th>Kind</th><th>Detail</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
+        <div class="panel"><h3>Email queue</h3><p class="hint" id="smtpState"></p><div class="table-wrap"><table id="emailQueueTable"><thead><tr><th>When</th><th>To</th><th>Subject</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
+      </div>
+      <div class="panel">
+        <h3>Durable job queue</h3>
+        <p class="hint">Every automation runs as a job. Failures retry with backoff (max 3 attempts) and are visible here.</p>
+        <div class="table-wrap"><table id="jobsTable"><thead><tr><th>When</th><th>Kind</th><th>Status</th><th>Attempts</th><th>Error</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ══════════ LEAD DETAIL MODAL ══════════ -->
+<div class="modal-backdrop" id="leadModal" hidden>
+  <div class="modal">
+    <header><h3 id="leadModalTitle">Lead</h3><button class="icon-btn" data-close-modal="leadModal" aria-label="Close">✕</button></header>
+    <div class="modal-body">
+      <div class="lead-meta" id="leadMeta"></div>
+      <label>Status
+        <select id="leadStatus">
+          <option value="new">new</option><option value="contacted">contacted</option><option value="qualified">qualified</option><option value="won">won</option><option value="lost">lost</option>
+        </select>
+      </label>
+      <label>Estimated deal value (USD)<input type="number" id="leadValue" min="0" step="100" /></label>
+      <label>Internal notes<textarea id="leadNotes" rows="4" placeholder="Discovery notes, objections, next step…"></textarea></label>
+      <p class="hint" id="leadBottleneck"></p>
+    </div>
+    <footer>
+      <button class="btn-ghost" id="resendAckBtn">✉ Resend acknowledgement</button>
+      <span class="spacer"></span>
+      <button class="btn-ghost danger" id="deleteLeadBtn">Delete</button>
+      <button class="btn-primary" id="saveLeadBtn">Save</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ══════════ GENERIC EDITOR MODAL ══════════ -->
+<div class="modal-backdrop" id="editorModal" hidden>
+  <div class="modal">
+    <header><h3 id="editorTitle">Edit</h3><button class="icon-btn" data-close-modal="editorModal" aria-label="Close">✕</button></header>
+    <form id="editorForm"><div class="modal-body" id="editorFields"></div>
+      <footer><span class="spacer"></span><button type="button" class="btn-ghost" data-close-modal="editorModal">Cancel</button><button type="submit" class="btn-primary">Save</button></footer>
+    </form>
+  </div>
+</div>
+
+<script src="/admin/admin.js"></script>
+<script src="/admin/platform.js"></script>
+</body>
+</html>

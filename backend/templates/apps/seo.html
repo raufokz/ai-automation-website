@@ -1,0 +1,97 @@
+{% extends "apps/base.html" %}
+{% block main_class %}wide{% endblock %}
+{% block app %}
+<div class="portal-head">
+  <div>
+    <span class="kicker">Search visibility</span>
+    <h1>SEO</h1>
+    <p class="text-muted" style="margin:0">Crawl your site for technical issues, analyse any page, research keywords and track rankings and backlinks.</p>
+  </div>
+  <div class="btn-row">
+    <select id="projSel" class="sm" style="width:auto;min-width:200px"></select>
+    <button class="btn btn-ghost btn-sm" id="addSite"><svg class="icon no-move"><use href="#i-plus"/></svg> Add site</button>
+    <button class="icon-btn" id="delSite" title="Remove this site" hidden><svg class="icon"><use href="#i-trash"/></svg></button>
+  </div>
+</div>
+<div class="tabs" data-tabs="seo">
+  <button data-tab="audit" class="active">Site audit</button>
+  <button data-tab="analyze">Page analyzer</button>
+  <button data-tab="keywords">Keyword research</button>
+  <button data-tab="ranks">Rank tracking</button>
+  <button data-tab="backlinks">Backlinks</button>
+</div>
+
+<section data-panel="audit">
+  <form class="panel" id="auditForm" style="margin-bottom:18px">
+    <div class="panel-body row" style="flex-wrap:wrap;gap:10px">
+      <input id="auditUrl" class="sm" style="flex:1;min-width:240px" placeholder="https://example.com/" maxlength="500" />
+      <select id="auditMax" class="sm" style="width:auto"><option value="10">10 pages</option><option value="25">25 pages</option><option value="50" selected>50 pages</option><option value="100">100 pages</option><option value="200">200 pages</option></select>
+      <button class="btn btn-primary btn-sm" id="auditBtn" type="submit">Start audit</button>
+      <span class="text-xs text-muted" style="width:100%">Crawls pages on the same host, follows robots.txt (as <span class="mono">SuiteSEOBot</span>), checks the sitemap, broken links, titles, descriptions, headings, speed and structured data. Free — no credits.</span>
+    </div>
+  </form>
+  <div class="grid grid-2" style="grid-template-columns:300px 1fr;align-items:flex-start">
+    <div class="panel"><div class="panel-head"><h3>Audits</h3></div><div class="panel-body flush" id="auditList"></div></div>
+    <div id="auditDetail"></div>
+  </div>
+</section>
+
+<section data-panel="analyze" hidden>
+  <form class="panel" id="anForm" style="margin-bottom:18px">
+    <div class="panel-body row" style="gap:10px;flex-wrap:wrap">
+      <input id="anUrl" class="sm" style="flex:1;min-width:240px" placeholder="https://example.com/pricing" maxlength="500" />
+      <button class="btn btn-primary btn-sm" type="submit" id="anBtn">Analyze page</button>
+    </div>
+  </form>
+  <div id="anResult"></div>
+</section>
+
+<section data-panel="keywords" hidden>
+  <div id="kwSetup"></div>
+  <form class="panel" id="kwForm" style="margin-bottom:18px">
+    <div class="panel-body row" style="gap:10px;flex-wrap:wrap">
+      <input id="kwSeed" class="sm" style="flex:1;min-width:220px" placeholder="Seed keyword, e.g. ai automation agency" maxlength="100" />
+      <select id="kwLoc" class="sm loc-sel" style="width:auto"></select>
+      <select id="kwLang" class="sm lang-sel" style="width:auto"></select>
+      <select id="kwLimit" class="sm" style="width:auto"><option>25</option><option selected>50</option><option>100</option></select>
+      <button class="btn btn-primary btn-sm" type="submit" id="kwBtn">Find keywords</button>
+      <span class="text-xs text-muted" style="width:100%">Data from DataForSEO Labs · 2 credits per search.</span>
+    </div>
+  </form>
+  <div id="kwResult"></div>
+</section>
+
+<section data-panel="ranks" hidden>
+  <div id="rkSetup"></div>
+  <div class="grid grid-2" style="grid-template-columns:320px 1fr;align-items:flex-start">
+    <form class="panel" id="rkForm">
+      <div class="panel-head"><h3>Track keywords</h3></div>
+      <div class="panel-body">
+        <div class="field"><label for="rkWords">Keywords (one per line)</label><textarea id="rkWords" class="sm" rows="5" maxlength="5000"></textarea></div>
+        <div class="field-grid">
+          <div class="field half"><label for="rkLoc">Location</label><select id="rkLoc" class="sm loc-sel"></select></div>
+          <div class="field half"><label for="rkLang">Language</label><select id="rkLang" class="sm lang-sel"></select></div>
+        </div>
+        <button class="btn btn-soft btn-sm" type="submit">Add to tracking</button>
+      </div>
+    </form>
+    <div class="panel">
+      <div class="panel-head"><h3 id="rkTitle">Rankings</h3><button class="btn btn-xs btn-primary" id="rkCheck">Check rankings now</button></div>
+      <div class="panel-body flush"><div class="table-wrap" id="rkTable"></div></div>
+    </div>
+  </div>
+</section>
+
+<section data-panel="backlinks" hidden>
+  <div id="blSetup"></div>
+  <form class="panel" id="blForm" style="margin-bottom:18px">
+    <div class="panel-body row" style="gap:10px;flex-wrap:wrap">
+      <input id="blDomain" class="sm" style="flex:1;min-width:220px" placeholder="example.com" maxlength="200" />
+      <button class="btn btn-primary btn-sm" type="submit" id="blBtn">Check backlinks</button>
+      <span class="text-xs text-muted">2 credits per check.</span>
+    </div>
+  </form>
+  <div id="blResult"></div>
+</section>
+{% endblock %}
+{% block app_scripts %}<script src="/js/apps/seo.js"></script>{% endblock %}

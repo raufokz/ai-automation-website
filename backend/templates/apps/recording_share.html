@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ video.title }}{% endblock %}
+{% block description %}{{ video.title }} — a video from {{ owner_name or org_name }}.{% endblock %}
+{% block head %}<link rel="stylesheet" href="/css/apps.css" /><meta name="robots" content="noindex" />
+<meta property="og:title" content="{{ video.title }}" />{% if video.has_thumb %}<meta property="og:image" content="{{ request.url_root.rstrip('/') }}/r/{{ video.share_token }}/thumb" />{% endif %}{% endblock %}
+{% block content %}
+<div class="share-wrap" id="shareRoot" data-tok="{{ video.share_token }}" data-duration="{{ video.duration_sec or 0 }}">
+  {% if video.status == 'recording' %}
+  <div class="notice-strip mb-3"><span>This recording is still being uploaded. <a href="" onclick="location.reload();return false">Refresh</a> in a moment to watch the full video.</span></div>
+  {% endif %}
+  <div class="share-grid">
+    <div>
+      <div class="share-player"><video id="player" controls playsinline preload="metadata" src="/r/{{ video.share_token }}/video"{% if video.has_thumb %} poster="/r/{{ video.share_token }}/thumb"{% endif %}></video></div>
+      <div class="row mt-3" style="flex-wrap:wrap;align-items:flex-start">
+        <div class="grow">
+          <h1 style="margin:0 0 4px;font-size:1.5rem">{{ video.title }}</h1>
+          <p class="text-sm text-muted" style="margin:0">{{ owner_name or 'Someone' }}{% if org_name %} · {{ org_name }}{% endif %} · {{ (video.created_at or '')[:10] }} · {{ video.views }} view{{ '' if video.views == 1 else 's' }}</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-sm" id="copyLink" type="button">Copy link</button>
+          <a class="btn btn-ghost btn-sm" href="/r/{{ video.share_token }}/video?download=1">Download</a>
+          {% if is_member %}<a class="btn btn-soft btn-sm" href="/apps/recorder#library">Open library</a>{% endif %}
+        </div>
+      </div>
+      <div class="emoji-row mt-3" id="emojiRow">
+        {% for e in emojis %}<button type="button" data-emoji="{{ e }}" title="React at the current time">{{ e }}</button>{% endfor %}
+      </div>
+      {% if video.summary %}
+      <div class="panel mt-3"><div class="panel-head"><h3>Summary</h3></div><div class="panel-body" style="white-space:pre-wrap;font-size:.92rem">{{ video.summary }}</div></div>
+      {% endif %}
+      {% if video.transcript %}
+      <details class="panel mt-3"><summary class="panel-head" style="cursor:pointer"><h3 style="margin:0">Transcript</h3></summary><div class="panel-body" style="white-space:pre-wrap;font-size:.9rem;max-height:360px;overflow:auto">{{ video.transcript }}</div></details>
+      {% endif %}
+    </div>
+    <aside class="panel">
+      <div class="panel-head"><h3>Comments <span class="text-muted" id="cCount"></span></h3></div>
+      <div class="panel-body" style="padding-top:0">
+        <div id="comments" style="max-height:52vh;overflow-y:auto"></div>
+        <form id="commentForm" class="mt-2">
+          {% if not session.get('user_id') %}<div class="field" style="margin-bottom:8px"><input id="cName" class="sm" maxlength="60" placeholder="Your name (optional)" /></div>{% endif %}
+          <textarea id="cBody" class="sm" maxlength="2000" placeholder="Add a comment…" required></textarea>
+          <div class="row mt-2"><label class="check-row grow" style="font-size:.8rem"><input type="checkbox" id="cAt" checked /> <span>at <span id="cTime" class="mono">0:00</span></span></label><button class="btn btn-primary btn-sm" type="submit" id="cBtn">Comment</button></div>
+          <div class="form-status mt-2" id="cStatus"></div>
+        </form>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  'use strict';
+  var root = document.getElementById('shareRoot'), tok = root.dataset.tok, player = document.getElementById('player');
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var fmt = function (s) { s = Math.max(0, Math.round(Number(s) || 0)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+  var ago = function (v) { var s = (Date.now() - new Date(v).getTime()) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.round(s / 60) + 'm ago'; if (s < 86400) return Math.round(s / 3600) + 'h ago'; return Math.round(s / 86400) + 'd ago'; };
+
+  /* WebM files written by MediaRecorder have no duration header; force the browser to find it. */
+  player.addEventListener('loadedmetadata', function () {
+    if (player.duration === Infinity || isNaN(player.duration)) {
+      var back = function () { player.removeEventListener('timeupdate', back); player.currentTime = 0; };
+      player.addEventListener('timeupdate', back);
+      player.currentTime = 1e101;
+    }
+  }, { once: true });
+  player.addEventListener('timeupdate', function () { document.getElementById('cTime').textContent = fmt(player.currentTime); });
+
+  function status(msg, err) { var s = document.getElementById('cStatus'); s.className = 'form-status mt-2' + (msg ? ' show ' + (err ? 'err' : 'ok') : ''); s.textContent = msg || ''; }
+  async function load() {
+    try {
+      var r = await fetch('/api/r/' + encodeURIComponent(tok) + '/comments', { credentials: 'same-origin' });
+      var d = await r.json(); if (!r.ok) return;
+      document.getElementById('cCount').textContent = d.comments.length ? '(' + d.comments.length + ')' : '';
+      document.getElementById('comments').innerHTML = d.comments.length ? d.comments.map(function (c) {
+        return '<div class="comment"><span class="ts" data-ts="' + c.timestamp_sec + '" title="Jump to this moment">' + fmt(c.timestamp_sec) + '</span><div style="flex:1;min-width:0"><b>' + esc(c.author_name) + '</b> ' +
+          (c.emoji ? '<span style="font-size:1.1rem">' + esc(c.emoji) + '</span> ' : '') + '<span style="white-space:pre-wrap;overflow-wrap:anywhere">' + esc(c.body) + '</span><div class="text-xs text-muted">' + ago(c.created_at) + '</div></div></div>';
+      }).join('') : '<p class="text-sm text-muted">No comments yet — be the first.</p>';
+    } catch (e) { /* offline */ }
+  }
+  document.getElementById('comments').addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-ts]'); if (!t) return;
+    player.currentTime = Number(t.dataset.ts); player.play().catch(function () {});
+  });
+  async function post(body) {
+    var nameEl = document.getElementById('cName');
+    if (nameEl) { body.name = nameEl.value.trim(); try { localStorage.setItem('rec_comment_name', body.name); } catch (e) {} }
+    var r = await fetch('/api/r/' + encodeURIComponent(tok) + '/comments', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    var d = {}; try { d = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error(d.error || 'Could not post.');
+    load();
+  }
+  var nameEl = document.getElementById('cName');
+  if (nameEl) { try { nameEl.value = localStorage.getItem('rec_comment_name') || ''; } catch (e) {} }
+  document.getElementById('commentForm').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var text = document.getElementById('cBody').value.trim(); if (!text) return;
+    var btn = document.getElementById('cBtn'); btn.disabled = true;
+    try {
+      await post({ body: text, timestamp: document.getElementById('cAt').checked ? player.currentTime : 0 });
+      document.getElementById('cBody').value = ''; status('');
+    } catch (e) { status(e.message, true); }
+    btn.disabled = false;
+  });
+  document.getElementById('emojiRow').addEventListener('click', async function (ev) {
+    var b = ev.target.closest('[data-emoji]'); if (!b) return;
+    try { await post({ emoji: b.dataset.emoji, timestamp: player.currentTime }); b.style.transform = 'scale(1.25)'; setTimeout(function () { b.style.transform = ''; }, 200); }
+    catch (e) { status(e.message, true); }
+  });
+  document.getElementById('copyLink').addEventListener('click', function () {
+    var url = location.origin + '/r/' + tok;
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { status('Link copied'); setTimeout(function () { status(''); }, 2500); })
+      .catch(function () { window.prompt('Copy this link:', url); });
+  });
+  var t = location.hash.match(/^#t=(\d+)/); if (t) player.addEventListener('loadeddata', function () { player.currentTime = Number(t[1]); }, { once: true });
+  load(); setInterval(function () { if (!document.hidden) load(); }, 15000);
+})();
+</script>
+{% endblock %}

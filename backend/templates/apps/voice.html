@@ -1,0 +1,85 @@
+{% extends "apps/base.html" %}
+{% block main_class %}wide{% endblock %}
+{% block app %}
+<div class="portal-head">
+  <div>
+    <span class="kicker">Voice studio</span>
+    <h1>Voice</h1>
+    <p class="text-muted" style="margin:0">Turn text into natural speech with your local VoiceStudio server (ElevenLabs-compatible) or OpenAI, and clone voices you have permission to use.</p>
+  </div>
+</div>
+<div id="voiceSetup"></div>
+<div class="tabs" data-tabs="voice">
+  <button data-tab="tts" class="active">Text to speech</button>
+  <button data-tab="lab">Voice lab</button>
+  <button data-tab="history">History</button>
+</div>
+
+<section data-panel="tts">
+  <div class="voice-layout">
+    <div class="panel">
+      <div class="panel-body">
+        <textarea id="ttsText" class="tts-text" maxlength="5000" placeholder="Type or paste the text you want to hear…"></textarea>
+        <div class="row mt-2" style="flex-wrap:wrap">
+          <span class="text-sm text-muted" id="charCount">0 / 5000</span>
+          <span class="grow"></span>
+          <button class="btn btn-ghost btn-sm" id="browserPreview" type="button" title="Quick preview using the voices built into your browser (free, not saved)">🔈 Browser preview</button>
+          <button class="btn btn-primary btn-sm" id="ttsBtn" type="button">Generate speech</button>
+        </div>
+        <div id="ttsResult" class="mt-3"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-body">
+        <div class="field"><label>Engine</label>
+          <div class="seg" id="engineSeg" style="width:100%"><button type="button" data-e="voicestudio" class="active" style="flex:1">VoiceStudio</button><button type="button" data-e="openai" style="flex:1">OpenAI</button></div></div>
+        <div class="field"><label>Voice</label><div class="voice-pick" id="voicePick"></div></div>
+        <div class="field"><label for="ttsModel">Model</label><input id="ttsModel" class="sm" maxlength="80" /></div>
+        <div id="vsSettings">
+          <div class="slider-row"><label for="sStab">Stability</label><input type="range" id="sStab" min="0" max="1" step="0.05" value="0.5" /><b class="right" data-v="sStab">0.5</b></div>
+          <div class="slider-row"><label for="sSim">Similarity</label><input type="range" id="sSim" min="0" max="1" step="0.05" value="0.75" /><b class="right" data-v="sSim">0.75</b></div>
+          <div class="slider-row"><label for="sStyle">Style</label><input type="range" id="sStyle" min="0" max="1" step="0.05" value="0" /><b class="right" data-v="sStyle">0</b></div>
+        </div>
+        <div class="slider-row"><label for="sSpeed">Speed</label><input type="range" id="sSpeed" min="0.7" max="1.2" step="0.05" value="1" /><b class="right" data-v="sSpeed">1</b></div>
+        <div class="field" id="instrField" hidden><label for="ttsInstr">Delivery instructions</label><textarea id="ttsInstr" class="sm" maxlength="500" placeholder="Warm and upbeat, like a friendly podcast host."></textarea></div>
+        <p class="text-xs text-muted" id="ttsCost"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-panel="lab" hidden>
+  <div class="grid grid-2" style="align-items:flex-start">
+    <form class="panel" id="cloneForm">
+      <div class="panel-head"><h3>Clone a voice</h3></div>
+      <div class="panel-body">
+        <p class="text-sm text-muted" style="margin-top:0">Upload or record 30 seconds to a few minutes of clean speech by one speaker. The sample is sent to your VoiceStudio / ElevenLabs server, which creates the voice.</p>
+        <div class="field-grid">
+          <div class="field half"><label for="cName">Voice name</label><input id="cName" maxlength="80" required /></div>
+          <div class="field half"><label for="cLang">Language</label><select id="cLang"><option value="">Auto</option><option value="en">English</option><option value="hi">Hindi</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="pt">Portuguese</option><option value="it">Italian</option><option value="ja">Japanese</option><option value="zh">Chinese</option><option value="ar">Arabic</option></select></div>
+        </div>
+        <div class="field"><label for="cDesc">Description</label><input id="cDesc" maxlength="300" placeholder="Calm narrator, Indian English accent" /></div>
+        <div class="field"><label>Sample</label>
+          <div class="seg" id="sampleSeg"><button type="button" data-s="upload" class="active">Upload file</button><button type="button" data-s="record">Record now</button></div>
+          <div class="mt-2" id="sampleUpload"><input type="file" id="cFile" accept="audio/*,.webm,.mp3,.wav,.m4a,.ogg,.flac" /></div>
+          <div class="mt-2" id="sampleRecord" hidden>
+            <div class="row"><button type="button" class="btn btn-sm btn-soft" id="recSample">● Start recording</button><span class="mono text-sm" id="recTime">0:00</span></div>
+            <audio id="recPreview" controls hidden class="mt-2" style="width:100%"></audio>
+          </div>
+        </div>
+        <label class="check-row mb-3"><input type="checkbox" id="cConsent" /> <span>I am this speaker, or I have their explicit permission to clone this voice, and I will not use it to deceive or impersonate anyone.</span></label>
+        <button class="btn btn-primary" type="submit" id="cloneBtn">Create voice</button>
+      </div>
+    </form>
+    <div class="panel">
+      <div class="panel-head"><h3>Your cloned voices</h3></div>
+      <div class="panel-body flush" id="cloneList"></div>
+    </div>
+  </div>
+</section>
+
+<section data-panel="history" hidden>
+  <div class="panel"><div class="panel-body flush" id="histList"></div></div>
+</section>
+{% endblock %}
+{% block app_scripts %}<script src="/js/apps/voice.js"></script>{% endblock %}

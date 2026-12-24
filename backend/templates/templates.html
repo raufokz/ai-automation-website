@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Workflow templates — AI Automation Services{% endblock %}
+{% block description %}Ready-to-adapt automation blueprints: lead qualification, webhook routing, document extraction with approval, and scheduled reporting.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="kicker" data-reveal>Template library</span>
+    <h1 class="display max-80" data-reveal data-delay="1">Real workflows you can inspect before you build.</h1>
+    <p class="lead" data-reveal data-delay="2">Each template is a working node graph with triggers, AI steps, branches and human approvals. Open one with your team and decide what to adapt.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="card mb-3" data-reveal style="padding:18px 22px">
+      <div class="flex between flex-wrap" style="gap:16px">
+        <div class="tabs" id="templateFilters" style="margin:0">
+          <button class="active" data-filter="all">All</button>
+          {% set cats = templates|map(attribute='category')|unique|list %}
+          {% for cat in cats %}
+          <button data-filter="{{ cat|lower }}">{{ cat }}</button>
+          {% endfor %}
+        </div>
+        <div class="faq-search" style="margin:0;max-width:300px;width:100%">
+          <svg class="icon"><use href="#i-doc"/></svg>
+          <input type="search" id="templateSearch" placeholder="Search templates…" aria-label="Search templates" />
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-2" id="templateGrid">
+      {% for template in templates %}
+      <article class="card card-lift" data-category="{{ template.category|lower }}" data-name="{{ template.name|lower }} {{ template.description|lower }}" data-reveal>
+        <div class="flex between mb-2">
+          <span class="chip violet">{{ template.category }}</span>
+          <span class="text-xs text-muted">{{ template.graph|length }} nodes</span>
+        </div>
+        <h3 style="font-size:1.1rem">{{ template.name }}</h3>
+        <p>{{ template.description }}</p>
+        {% if template.required_integrations %}
+        <div class="text-xs text-muted" style="margin-top:6px">Requires</div>
+        <div class="tag-list" style="margin-top:6px">
+          {% for req in template.required_integrations %}<span class="chip">{{ req }}</span>{% endfor %}
+        </div>
+        {% endif %}
+        <details class="faq-item" style="margin-top:16px;background:rgba(5,8,20,.4)">
+          <summary style="padding:13px 16px;font-size:0.86rem">Step outline</summary>
+          <div class="faq-answer" style="padding:0 16px 14px">
+            <ol class="text-sm" style="margin:0;padding-left:18px">
+              {% for node in template.graph %}
+              <li><strong>{{ node.name or node.id }}</strong> <span class="mono text-xs text-muted">{{ node.type }}</span></li>
+              {% endfor %}
+            </ol>
+          </div>
+        </details>
+        <div class="btn-row" style="margin-top:16px">
+          <a class="btn btn-sm btn-soft" href="/contact?template={{ template.slug|urlencode }}">Ask about this template</a>
+          <a class="btn btn-sm btn-ghost" href="/book?topic={{ template.name|urlencode }}">Build with us</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="faq-empty" id="templateEmpty">No templates match that filter.</p>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="split">
+      <div data-reveal="left">
+        <span class="kicker">How templates work</span>
+        <h2 class="display">Blueprints, not black boxes.</h2>
+        <p class="lead">A template is a starting graph. Your build adapts the nodes, credentials and prompts to your tools. Nothing runs until you publish it and provide real credentials.</p>
+      </div>
+      <div class="steps" data-reveal="right">
+        <div class="step"><div class="step-num">01</div><div><h3>Inspect the graph</h3><p>Every node, branch and approval step is visible.</p></div></div>
+        <div class="step"><div class="step-num">02</div><div><h3>Map your systems</h3><p>Swap placeholders for your CRM, inbox and webhook endpoints.</p></div></div>
+        <div class="step"><div class="step-num">03</div><div><h3>Test with a payload</h3><p>Run against sample input and read the step-level output.</p></div></div>
+        <div class="step"><div class="step-num">04</div><div><h3>Publish deliberately</h3><p>Validation must pass before a workflow can go active.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const grid = document.getElementById('templateGrid');
+  const empty = document.getElementById('templateEmpty');
+  const search = document.getElementById('templateSearch');
+  const buttons = document.querySelectorAll('#templateFilters button');
+  let activeCat = 'all';
+  function apply() {
+    const term = (search.value || '').trim().toLowerCase();
+    let shown = 0;
+    grid.querySelectorAll('article').forEach((card) => {
+      const catOk = activeCat === 'all' || card.dataset.category === activeCat;
+      const termOk = !term || card.dataset.name.includes(term);
+      const ok = catOk && termOk;
+      card.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    empty.style.display = shown ? 'none' : 'block';
+  }
+  buttons.forEach((btn) => btn.addEventListener('click', () => {
+    buttons.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeCat = btn.dataset.filter;
+    apply();
+  }));
+  search.addEventListener('input', apply);
+})();
+</script>
+{% endblock %}

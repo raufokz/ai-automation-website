@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+{% block title %}AI Automation Services — Practical AI automation, human-reviewed{% endblock %}
+{% block description %}Done-for-you WhatsApp agents, workflow automation, document AI and CRM automation. Fixed scopes, real integrations, confidence-gated AI. Book a free 45-minute audit.{% endblock %}
+{% block og_title %}AI Automation Services — Practical AI that ships{% endblock %}
+{% block og_description %}Automation systems built, monitored and maintained. Human review where it matters.{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="hero-badge" data-reveal><span class="dot"></span>{{ settings.hero_proof }}</div>
+      <h1 class="display" data-reveal data-delay="1">
+        <span class="gradient-text">{{ settings.hero_line1 }}</span><br />
+        {{ settings.hero_highlight }}
+      </h1>
+      <p class="lead" data-reveal data-delay="2">{{ settings.hero_sub }}</p>
+      <div class="btn-row hero-actions" data-reveal data-delay="3">
+        <a class="btn btn-primary btn-lg magnetic" href="/book">
+          <span>Book your free audit</span><svg class="icon"><use href="#i-arrow"/></svg>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="/workflow-templates">See workflow templates</a>
+      </div>
+      <div class="hero-note" data-reveal data-delay="4">
+        <span><svg class="icon"><use href="#i-check"/></svg>45 minutes, no obligation</span>
+        <span><svg class="icon"><use href="#i-check"/></svg>You keep the opportunity list</span>
+        <span><svg class="icon"><use href="#i-check"/></svg>Setup-required states, never fake success</span>
+      </div>
+    </div>
+
+    <div class="hero-visual" data-reveal="scale" data-delay="2" aria-hidden="true">
+      <div class="hero-panel">
+        <div class="hero-panel-head">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span>workflow / lead-intake · live run</span>
+        </div>
+        <div class="flow-demo">
+          <div class="flow-node done">
+            <span class="node-ic"><svg class="icon"><use href="#i-bolt"/></svg></span>
+            <div><strong>Form submitted</strong><small>trigger.form · inbound lead</small></div>
+          </div>
+          <div class="flow-line"></div>
+          <div class="flow-node done">
+            <span class="node-ic"><svg class="icon"><use href="#i-spark"/></svg></span>
+            <div><strong>AI qualification</strong><small>ai.classify · score + reason</small></div>
+          </div>
+          <div class="flow-line"></div>
+          <div class="flow-node running">
+            <span class="node-ic"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <div><strong>Human approval</strong><small>approval.human · waiting for review</small></div>
+          </div>
+          <div class="flow-line"></div>
+          <div class="flow-node">
+            <span class="node-ic"><svg class="icon"><use href="#i-lead"/></svg></span>
+            <div><strong>Create CRM lead</strong><small>crm.create_lead · not run yet</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-float float-a"><strong>Confidence gate</strong><small>Low-confidence → review queue</small></div>
+      <div class="hero-float float-b"><strong>Real ledger</strong><small>Credits debited per AI call</small></div>
+    </div>
+  </div>
+</section>
+
+<div class="container overlap-up" data-reveal>
+  <div class="overlap-panel">
+    <div class="stat-strip">
+      <div class="stat-cell"><strong>{{ settings.stat_days }}</strong><span>{{ settings.stat_days_label }}</span></div>
+      <div class="stat-cell"><strong>{{ settings.stat_hours }}</strong><span>{{ settings.stat_hours_label }}</span></div>
+      <div class="stat-cell"><strong>{{ settings.stat_roi }}</strong><span>{{ settings.stat_roi_label }}</span></div>
+      <div class="stat-cell"><strong>{{ facts.templates }}</strong><span>ready-to-adapt workflow templates</span></div>
+    </div>
+  </div>
+</div>
+
+<section class="section-sm">
+  <div class="container logo-strip-inner logo-strip" style="border:none;padding:0">
+    <div class="container" style="padding:0">
+      <p>Integrations in the platform</p>
+      <div class="logo-items">
+        {% for logo in settings.trust_logos.split(',') if logo.strip() %}
+        <span>{{ logo.strip() }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="split" style="align-items:end;gap:30px;margin-bottom:40px">
+      <div data-reveal="left">
+        <span class="kicker">{{ settings.section_kicker }}</span>
+        <h2 class="display">{{ settings.section_title }}</h2>
+      </div>
+      <p class="lead" data-reveal="right">Every engagement starts with a measured problem, ships with monitoring, and hands you documentation. No black boxes, no unverified ROI claims.</p>
+    </div>
+
+    <div class="bento">
+      {% for service in services[:3] %}
+      <a class="card bento-card bento-large span-2 spotlight tilt" href="/services/{{ service.slug }}" data-reveal data-delay="{{ loop.index }}">
+        <div class="card-icon"><img src="/{{ service.icon }}" alt="" onerror="this.src='/images/logo.png'" /></div>
+        <div>
+          <h3>{{ service.title }}</h3>
+          <p>{{ service.blurb }}</p>
+        </div>
+        <div class="bento-visual">
+          <div class="flex between">
+            <span class="chip cyan">{{ service.price }}</span>
+            <span class="link-arrow text-sm">Explore <svg class="icon"><use href="#i-arrow"/></svg></span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+
+      {% for service in services[3:6] %}
+      <a class="card bento-card span-2 spotlight" href="/services/{{ service.slug }}" data-reveal data-delay="{{ loop.index }}">
+        <div class="card-icon"><img src="/{{ service.icon }}" alt="" onerror="this.src='/images/logo.png'" /></div>
+        <h3 style="font-size:1.08rem">{{ service.title }}</h3>
+        <p>{{ service.blurb }}</p>
+        <div class="flex between" style="margin-top:auto;padding-top:14px">
+          <span class="text-xs text-muted">{{ service.price }}</span>
+          <span class="link-arrow text-sm">Details <svg class="icon"><use href="#i-arrow"/></svg></span>
+        </div>
+      </a>
+      {% endfor %}
+
+      <div class="card bento-card span-3 glass" data-reveal>
+        <span class="kicker" style="margin-bottom:6px">The platform</span>
+        <h3>One portal for requests, projects, files and support.</h3>
+        <p>Approve milestones, accept quotations, download deliverables and test your AI agents — without another spreadsheet.</p>
+        <div class="chip-row" style="margin-top:8px">
+          <span class="chip">Projects &amp; milestones</span>
+          <span class="chip">Quotes</span>
+          <span class="chip">Support</span>
+          <span class="chip">Credits</span>
+        </div>
+        <div class="bento-visual" style="margin-top:18px">
+          <div class="flex between mb-2"><strong class="text-sm">Website refresh · milestone 2</strong><span class="status-pill in_progress">in progress</span></div>
+          <div class="progress"><span style="width:58%"></span></div>
+        </div>
+      </div>
+
+      <div class="card bento-card span-3" data-reveal data-delay="1">
+        <span class="kicker" style="margin-bottom:6px">Security posture</span>
+        <h3>Credentials encrypted, access scoped.</h3>
+        <p>Integration secrets are encrypted at rest, portal data is isolated per workspace, and uploads are served only through authorized routes.</p>
+        <ul style="font-size:0.86rem;margin:8px 0 0">
+          <li>Workspace isolation on every query</li>
+          <li>Audit log for sensitive actions</li>
+          <li>Webhook signatures with replay protection</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="center mt-5" data-reveal>
+      <a class="btn btn-soft" href="/services">Browse all {{ facts.services }} service lines <svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="split">
+      <div data-reveal="left">
+        <span class="kicker">How it works</span>
+        <h2 class="display">Audit → build → launch → maintain.</h2>
+        <p class="lead">A four-stage delivery loop designed to produce an owned system, not a dependency.</p>
+        <div class="btn-row mt-3">
+          <a class="btn btn-primary" href="/book">Start with an audit</a>
+          <a class="btn btn-ghost" href="/how-it-works">Full process</a>
+        </div>
+      </div>
+      <div class="steps" data-reveal="right">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div><h3>Map the work</h3><p>We interview operators, inspect samples and rank 5–8 automation candidates by hours saved, risk and payback.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div><h3>Build the pilot</h3><p>A fixed-scope workflow ships against your real tools, with a confidence gate and a human review path.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div><h3>Launch with guardrails</h3><p>Monitoring, retries, error alerts and documentation go live with the workflow — not after it breaks.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <div><h3>Measure &amp; maintain</h3><p>Monthly tuning against a pre-agreed baseline. You see the ledger, run history and audit trail.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="center max-70 mx-auto" data-reveal>
+      <span class="kicker" style="justify-content:center">Workflow templates</span>
+      <h2 class="display">Start from a real workflow, not a blank canvas.</h2>
+      <p class="lead">Open a template in the builder, swap your tools and test it with a real payload. Every template lists the integrations it needs up front.</p>
+    </div>
+    <div class="grid grid-2 mt-5">
+      {% for template in templates %}
+      <div class="card card-lift" data-reveal data-delay="{{ (loop.index0 % 2) + 1 }}">
+        <div class="flex between mb-2">
+          <span class="chip violet">{{ template.category }}</span>
+          <span class="text-xs text-muted">{{ template.graph|length if template.graph is defined else '' }}</span>
+        </div>
+        <h3 style="font-size:1.08rem">{{ template.name }}</h3>
+        <p>{{ template.description }}</p>
+        {% if template.required_integrations %}
+        <div class="tag-list">
+          {% for req in template.required_integrations %}<span class="chip">{{ req }}</span>{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="center mt-5" data-reveal>
+      <a class="btn btn-ghost" href="/workflow-templates">View template library <svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="split">
+      <div data-reveal="left">
+        <span class="kicker">Pricing</span>
+        <h2 class="display">Fixed scopes. Clear deliverables.</h2>
+        <p class="lead">Choose a pilot, a department rollout or a multi-team agreement. Every plan lists exactly what is included.</p>
+        <a class="link-arrow mt-2" href="/pricing">Compare plans <svg class="icon"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="card glass" data-reveal="right" style="padding:30px">
+        {% set featured = plans|selectattr('featured')|list %}
+        {% set plan = (featured[0] if featured else (plans[1] if plans|length > 1 else (plans[0] if plans else none))) %}
+        {% if plan %}
+        <span class="chip cyan">Most chosen</span>
+        <h3 class="mt-2">{{ plan.name }}</h3>
+        <p>{{ plan.tagline }}</p>
+        <div class="price-amount">{{ plan.price }} <small>{{ plan.price_suffix }}</small></div>
+        <ul style="list-style:none;padding:0;margin:18px 0">
+          {% for feature in plan.features[:4] %}
+          <li style="display:flex;gap:10px;margin-bottom:9px;color:var(--muted);font-size:0.9rem"><svg class="icon text-cyan" style="margin-top:3px"><use href="#i-check"/></svg>{{ feature }}</li>
+          {% endfor %}
+        </ul>
+        <a class="btn btn-primary btn-block" href="/pricing">{{ plan.cta }}</a>
+        {% else %}
+        <h3>Plans are being configured</h3>
+        <p>The team has not published pricing yet. Book a consultation for a scoped quote.</p>
+        <a class="btn btn-primary btn-block" href="/book">Book a consultation</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="center max-70 mx-auto" data-reveal>
+      <span class="kicker" style="justify-content:center">Proof, without the theatre</span>
+      <h2 class="display">We publish outcomes only when they are verified.</h2>
+      <p class="lead">Testimonials and metrics appear here only after a client has approved the exact wording and the numbers have been checked against a baseline. Until then, you get the delivery process and the platform — not stock photography and invented percentages.</p>
+    </div>
+    {% if case_studies %}
+    <div class="grid grid-3 mt-5">
+      {% for case in case_studies[:3] %}
+      <div class="card case-card" data-reveal data-delay="{{ loop.index }}">
+        <div class="case-metric">{{ case.metric }}</div>
+        <span class="chip" style="align-self:flex-start;margin-top:8px">{{ case.metric_label }}</span>
+        <blockquote>“{{ case.quote }}”</blockquote>
+        <div class="case-person">
+          {% if case.avatar %}<img src="/{{ case.avatar }}" alt="" />{% endif %}
+          <div><strong>{{ case.name }}</strong><span>{{ case.role }}</span></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state max-70 mx-auto mt-4" data-reveal>
+      <div class="card-icon"><svg class="icon"><use href="#i-shield"/></svg></div>
+      <h3>No verified case studies published yet</h3>
+      <p>We are onboarding our first cohort. Rather than publish unverified numbers, we will add case studies here as clients approve them.</p>
+      <a class="btn btn-soft mt-2" href="/case-studies">Read our verification policy</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="center max-70 mx-auto" data-reveal>
+      <span class="kicker" style="justify-content:center">FAQ</span>
+      <h2 class="display">The questions we hear most.</h2>
+    </div>
+    <div class="faq-list mt-4">
+      {% for faq in faqs[:5] %}
+      <details class="faq-item" data-reveal>
+        <summary>{{ faq.question }}</summary>
+        <div class="faq-answer">{{ faq.answer }}</div>
+      </details>
+      {% endfor %}
+    </div>
+    <div class="center mt-4" data-reveal><a class="link-arrow" href="/faq">All questions <svg class="icon"><use href="#i-arrow"/></svg></a></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-band" data-reveal="scale">
+      <span class="kicker">Next step</span>
+      <h2>{{ settings.cta_title }}</h2>
+      <p>{{ settings.cta_sub }}</p>
+      <div class="btn-row">
+        <a class="btn btn-primary btn-lg" href="/book">Book the free audit <svg class="icon"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost btn-lg" href="/contact">Send a message instead</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

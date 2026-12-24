@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Privacy policy — AI Automation Services{% endblock %}
+{% block description %}How we collect, use, store and delete personal data in the website, client portal and AI automations.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="kicker">Legal</span>
+    <h1 class="display max-80">Privacy policy</h1>
+    <p class="lead">Last updated: {{ year }}. This policy describes what this deployment actually does. It is written to be read, not to hide behind legal volume.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container" style="max-width:820px">
+    <div class="notice mb-4">This is a plain-language policy for a self-hosted deployment. It is not legal advice. Before operating commercially in your jurisdiction, have counsel review it against GDPR, CCPA or your local requirements.</div>
+
+    <h2>What we collect</h2>
+    <p><strong>Account data:</strong> name, work email, company, phone (optional), a salted password hash, session identifiers and timestamps. Authentication never stores your plain-text password.</p>
+    <p><strong>Workspace data:</strong> the content you create in the portal — service requests, quotations, projects, milestones, messages, support tickets, uploaded documents, extracted fields and AI conversation history.</p>
+    <p><strong>Usage data:</strong> credit ledger entries, token counts, job and workflow run records, and audit events for sensitive actions. This is used to operate the service and to bill usage.</p>
+    <p><strong>Lead and booking data:</strong> if you submit a public form, we store the details you provide so the team can respond. This includes your name, email, company, the problem description and any scheduling preferences.</p>
+    <p><strong>Technical data:</strong> IP address and rate-limit counters used to prevent abuse, plus standard server logs. Cookies are used only for the login session.</p>
+
+    <h2>How we use it</h2>
+    <ul>
+      <li>To provide the workspace, deliver requested work and respond to enquiries.</li>
+      <li>To operate AI features you invoke — retrieval, generation and document extraction.</li>
+      <li>To meter credit usage and process subscription billing where configured.</li>
+      <li>To secure the service, investigate failures and maintain an audit trail.</li>
+      <li>To send transactional email you trigger (verification, invitations, quotes, support replies).</li>
+    </ul>
+    <p>We do not sell personal data. We do not use your documents or messages to train public models on our own account.</p>
+
+    <h2>AI processing and subprocessors</h2>
+    <p>When an AI feature is used, the relevant text is sent to the configured model provider (for example an OpenAI-compatible endpoint) to produce the response or extraction. Embeddings and chat completions are processed by that provider under its terms. If no provider is configured, the feature returns a clear <span class="mono text-xs">setup_required</span> state and does not fabricate output.</p>
+    <p>Other subprocessors depend on which integrations an administrator enables: an email provider (SMTP or Resend), Stripe for billing, Google for OAuth, and Slack or webhook endpoints for notifications. Each is optional. The integration screen shows its current status, and credentials are encrypted at rest.</p>
+
+    <h2>Retention</h2>
+    <p>Account and workspace data is retained while the workspace is active. Audit logs and usage ledger entries are retained for operational and billing records. Uploaded files remain until you or an administrator delete them. When a workspace is deleted by an administrator, its associated records and uploads are removed, except where a legal or accounting obligation requires retention.</p>
+
+    <h2>Your rights</h2>
+    <p>Subject to applicable law, you can request access to your personal data, correction of inaccurate data, export of workspace data, deletion, and restriction of processing. Workspace owners can export project files, document extractions and usage history from the portal. Send requests to <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a>. We may need to verify your identity before acting.</p>
+
+    <h2>Security</h2>
+    <p>Passwords are salted hashes. Integration secrets are encrypted at rest with an application key; production deployments should move this to a managed key service. Portal data is isolated per workspace and access is enforced server-side. Uploaded files are served only through authorised routes. Webhook payloads are verified with a shared secret or signature. No system is perfectly secure, and we do not claim a certification we have not obtained.</p>
+
+    <h2>Cookies</h2>
+    <p>We set a single session cookie required for authentication. It is marked HTTP-only and same-site. We do not use advertising trackers or third-party analytics scripts on this deployment.</p>
+
+    <h2>Children</h2>
+    <p>The service is intended for business use and is not directed at children under 16. We do not knowingly collect their data.</p>
+
+    <h2>Changes and contact</h2>
+    <p>If this policy changes materially, the updated date at the top will change and workspace owners will be notified in the portal. Questions or requests: <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a>{% if settings.contact_phone %} · {{ settings.contact_phone }}{% endif %}.</p>
+
+    <div class="divider-line"></div>
+    <p class="text-sm"><a href="/terms">Terms of service</a> · <a href="/contact">Contact us</a></p>
+  </div>
+</section>
+{% endblock %}

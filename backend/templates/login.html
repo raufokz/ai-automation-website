@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Log in — AI Automation Services{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <aside class="auth-aside">
+    <div>
+      <a class="brand" href="/"><img src="/images/logo.png" alt="" width="34" height="34" /><span>AI Automation <em>Services</em></span></a>
+      <p class="auth-quote mt-4">Your workspace: projects, approvals, agents, credits and support — <em>in one auditable place.</em></p>
+      <div class="auth-points">
+        <div><svg class="icon"><use href="#i-check"/></svg><span>Track requests, quotes and milestones</span></div>
+        <div><svg class="icon"><use href="#i-check"/></svg><span>Test agents and download deliverables</span></div>
+        <div><svg class="icon"><use href="#i-check"/></svg><span>See every credit debit in the usage ledger</span></div>
+        <div><svg class="icon"><use href="#i-check"/></svg><span>Encrypted integration credentials, scoped access</span></div>
+      </div>
+    </div>
+    <p class="text-xs text-muted">AI output is confidence-gated. Provider status is reported only after verification.</p>
+  </aside>
+
+  <div class="auth-main">
+    <div class="auth-card">
+      <div class="form-status" id="authStatus" role="status" aria-live="polite"></div>
+      <h1>Welcome back</h1>
+      <p class="lead">Sign in to your client workspace.</p>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" name="email" type="email" autocomplete="email" required placeholder="you@company.com" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="••••••••" />
+        </div>
+        <div class="flex between mb-3" style="gap:12px">
+          <label class="check-row" style="margin:0"><input type="checkbox" id="rememberMe" checked /> <span>Remember me</span></label>
+          <a class="text-sm" href="/reset-password">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" id="loginSubmit">Sign in <svg class="icon"><use href="#i-arrow"/></svg></button>
+      </form>
+
+      <div class="divider">or</div>
+
+      <form id="magicForm" class="hidden" novalidate>
+        <div class="field">
+          <label for="magicEmail">Email for a one-time sign-in link</label>
+          <input id="magicEmail" type="email" autocomplete="email" required placeholder="you@company.com" />
+        </div>
+        <button class="btn btn-soft btn-block" type="submit">Email me a sign-in link</button>
+        <p class="form-note mt-2">The link is queued until SMTP or Resend is configured. The response will say so.</p>
+      </form>
+
+      <div class="btn-row" style="margin-bottom:18px">
+        <button class="btn btn-ghost btn-block" type="button" id="magicToggle">Use a magic link instead</button>
+        <a class="btn btn-ghost btn-block" href="/api/auth/google" id="googleBtn">Continue with Google</a>
+      </div>
+
+      <p class="auth-alt">New here? <a href="/register">Create an account</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const status = document.getElementById('authStatus');
+  const loginForm = document.getElementById('loginForm');
+  const magicForm = document.getElementById('magicForm');
+  const magicToggle = document.getElementById('magicToggle');
+  function show(kind, message) {
+    status.className = 'form-status show ' + kind;
+    status.textContent = message;
+  }
+  try {
+    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (detected) { /* informational only */ }
+  } catch (e) {}
+
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!loginForm.reportValidity()) return;
+    const btn = document.getElementById('loginSubmit');
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: loginForm.email.value.trim(),
+          password: loginForm.password.value,
+        }), credentials: 'same-origin',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { show('err', data.error || 'Sign in failed.'); return; }
+      const next = new URLSearchParams(location.search).get('next') || '/portal';
+      show('ok', 'Signed in. Redirecting…');
+      // Same-site paths only: "//host" and "/\\host" would leave the site.
+      location.href = /^\/(?![\/\\])/.test(next) ? next : '/portal';
+    } catch (err) {
+      show('err', 'Network error. Please try again.');
+    } finally { btn.disabled = false; }
+  });
+
+  magicToggle.addEventListener('click', () => {
+    const isHidden = magicForm.classList.contains('hidden');
+    magicForm.classList.toggle('hidden', !isHidden);
+    loginForm.classList.toggle('hidden', isHidden);
+    magicToggle.textContent = isHidden ? 'Use a password instead' : 'Use a magic link instead';
+  });
+
+  magicForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!magicForm.reportValidity()) return;
+    const res = await fetch('/api/auth/magic-link', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: magicForm.email.value.trim() }), credentials: 'same-origin',
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { show('err', data.error || 'Could not request a link.'); return; }
+    show('ok', data.message || 'If the account exists, a sign-in link has been queued.');
+  });
+
+  document.getElementById('googleBtn').addEventListener('click', async (event) => {
+    event.preventDefault();
+    const res = await fetch('/api/auth/google', { credentials: 'same-origin', redirect: 'manual' });
+    if (res.type === 'opaqueredirect' || res.redirected) { location.href = '/api/auth/google'; return; }
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      show('warn', data.error || 'Google OAuth is not configured on this deployment.');
+    } else {
+      location.href = '/api/auth/google';
+    }
+  });
+
+  // Verification / magic-link tokens handed back by email.
+  const params = new URLSearchParams(location.search);
+  const verify = params.get('verify');
+  const magic = params.get('magic');
+  (async () => {
+    if (verify) {
+      const res = await fetch('/api/auth/verify', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: verify }),
+      });
+      const data = await res.json().catch(() => ({}));
+      show(res.ok ? 'ok' : 'err', res.ok ? 'Email verified. You can sign in.' : (data.error || 'Verification failed.'));
+    } else if (magic) {
+      const res = await fetch('/api/auth/magic-login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: magic }), credentials: 'same-origin',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) { show('ok', 'Signed in. Redirecting…'); location.href = '/portal'; }
+      else show('err', data.error || 'That link is invalid or expired.');
+    }
+  })();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "apps/base.html" %}
+{% block app %}
+<div class="portal-head">
+  <div>
+    <span class="kicker">Workspace apps</span>
+    <h1>Everything your team runs on</h1>
+    <p class="text-muted" style="margin:0">Nine self-hosted apps share your workspace, members and credits. Figures below are live from your data.</p>
+  </div>
+</div>
+
+<div class="hub-grid" id="hubGrid">
+  {% set icons = {'inbox':'i-chat','scheduling':'i-cal','projects':'i-kanban','docs':'i-doc','images':'i-image','voice':'i-wave','dictation':'i-voice','seo':'i-chart','recorder':'i-video'} %}
+  {% for t in tools %}
+  <a class="hub-card" href="/apps/{{ t.key }}" data-key="{{ t.key }}">
+    <div class="row"><div class="card-icon"><svg class="icon"><use href="#{{ icons[t.key] }}"/></svg></div>
+      <div class="grow"><h3>{{ t.name }}</h3><span class="text-xs text-muted">Inspired by {{ t.like }}</span></div></div>
+    <p>{{ t.desc }}</p>
+    <div class="hub-stats" data-stats="{{ t.key }}"><span class="text-muted">Loading…</span></div>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="panel mt-3">
+  <div class="panel-head"><h3>Connected providers</h3><span class="text-xs text-muted">Configured by the platform admin in Admin → Integrations</span></div>
+  <div class="panel-body"><div class="provider-list" id="providerList"></div>
+    <p class="form-note mt-2" style="margin-bottom:0">Apps that need a provider show a clear setup message instead of a fake result. Inbox, Scheduling, Projects, Docs, the SEO crawler, browser dictation and the screen recorder work with no provider at all.</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block app_scripts %}
+<script>
+(function () {
+  var stat = function (n, label) { return '<span><b>' + App.esc(n == null ? '—' : n) + '</b>' + App.esc(label) + '</span>'; };
+  var renderers = {
+    inbox: function (s) { return stat(s.inbox.open, 'open') + stat(s.inbox.unread, 'unread') + stat(s.inbox.pending, 'pending'); },
+    scheduling: function (s) { return stat(s.scheduling.upcoming, 'upcoming') + stat(s.scheduling.pending, 'to confirm') + stat(s.scheduling.event_types, 'event types'); },
+    projects: function (s) { return stat(s.projects.projects, 'projects') + stat(s.projects.open, 'open') + stat(s.projects.mine, 'mine') + stat(s.projects.overdue, 'overdue'); },
+    docs: function (s) { return stat(s.docs.pages, 'pages') + stat(s.docs.databases, 'databases'); },
+    images: function (s) { return stat(s.images.generations, 'generations') + stat(s.images.active, 'running'); },
+    voice: function (s) { return stat(s.voice.generations, 'clips') + stat(s.voice.chars, 'characters'); },
+    dictation: function (s) { return stat(s.dictation.transcripts, 'transcripts') + stat(s.dictation.minutes, 'minutes'); },
+    seo: function (s) { return stat(s.seo.last_score, 'last score') + stat(s.seo.keywords, 'keywords'); },
+    recorder: function (s) { return stat(s.recorder.videos, 'videos') + stat(s.recorder.views, 'views'); }
+  };
+  var names = { ai: 'AI text (OpenAI-compatible)', comfyui: 'ComfyUI server', tts: 'VoiceStudio / ElevenLabs', stt: 'Speech-to-text (Whisper)', dataforseo: 'DataForSEO', smtp: 'Email delivery (SMTP)' };
+  App.api('/api/apps/summary').then(function (data) {
+    Object.keys(renderers).forEach(function (key) {
+      var el = App.$('[data-stats="' + key + '"]');
+      try { el.innerHTML = renderers[key](data.stats); } catch (e) { el.innerHTML = '<span class="text-muted">—</span>'; }
+    });
+    App.$('#providerList').innerHTML = Object.keys(names).map(function (k) {
+      var on = data.providers[k];
+      return '<div class="provider-item"><span class="dot ' + (on ? 'on' : 'off') + '"></span><div class="grow"><strong>' + names[k] +
+        '</strong><div class="text-xs text-muted">' + (on ? 'Configured' : 'Not configured') + '</div></div></div>';
+    }).join('');
+  }).catch(function (err) { App.toast(App.describe(err), true); });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "apps/base.html" %}
+{% block main_class %}wide{% endblock %}
+{% block app %}
+<div class="docs-shell">
+  <aside class="docs-side" id="docsSide">
+    <div class="toolbar" style="margin:4px 4px 6px">
+      <div class="search" style="max-width:none"><svg class="icon"><use href="#i-search"/></svg><input id="docSearch" placeholder="Search pages" autocomplete="off" /></div>
+    </div>
+    <div id="searchResults" hidden></div>
+    <div id="treeWrap">
+      <div id="favBox"></div>
+      <h5>Pages <span class="row" style="gap:4px">
+        <button class="icon-btn sm" id="newDocBtn" title="New page"><svg class="icon"><use href="#i-plus"/></svg></button>
+        <button class="icon-btn sm" id="newDbBtn" title="New database">▦</button></span></h5>
+      <div id="tree"></div>
+      <div class="tree-item" id="treeRootDrop" style="opacity:.6;font-size:.76rem;margin-top:6px">Drop here to move to top level</div>
+    </div>
+    <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--line)">
+      <div class="tree-item" id="trashBtn"><span class="t-icon">🗑️</span><span class="t-title">Trash</span><span class="text-xs" id="trashCount"></span></div>
+    </div>
+  </aside>
+  <main class="docs-main" id="docMain">
+    <div class="center text-muted" style="padding:80px 0">Loading…</div>
+  </main>
+</div>
+<input type="file" id="imgPicker" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+{% endblock %}
+{% block app_scripts %}<script src="/js/apps/docs.js"></script>{% endblock %}

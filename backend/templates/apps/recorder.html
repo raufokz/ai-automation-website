@@ -1,0 +1,66 @@
+{% extends "apps/base.html" %}
+{% block main_class %}wide{% endblock %}
+{% block app %}
+<div class="portal-head">
+  <div>
+    <span class="kicker">Async video</span>
+    <h1>Recorder</h1>
+    <p class="text-muted" style="margin:0">Record your screen, camera and voice. The share link exists before you stop, and the video uploads while you record.</p>
+  </div>
+</div>
+<div class="tabs" data-tabs="rec">
+  <button data-tab="record" class="active">Record</button>
+  <button data-tab="library">Library</button>
+</div>
+
+<section data-panel="record">
+  <div id="recSupport"></div>
+  <div class="rec-layout">
+    <div>
+      <div class="rec-stage" id="stage">
+        <video id="previewVideo" muted playsinline hidden></video>
+        <canvas id="compCanvas" hidden style="width:100%;height:100%;object-fit:contain"></canvas>
+        <video id="camVideo" class="cam-bubble" muted playsinline hidden></video>
+        <div class="placeholder" id="stagePh"><svg class="icon" style="width:46px;height:46px"><use href="#i-video"/></svg><p>Choose what to record on the right, then press <b>Start recording</b>.<br><span class="text-sm">You will pick a screen, window or tab next.</span></p></div>
+        <div class="rec-hud" id="hud" hidden><span class="live" id="hudDot"></span><span class="mono" id="hudTime">0:00</span><span class="text-xs text-muted" id="hudUp"></span></div>
+        <div class="countdown" id="countdown" hidden></div>
+      </div>
+      <div class="rec-controls">
+        <input id="recTitle" class="sm" style="flex:1;min-width:200px" maxlength="160" placeholder="Title (optional — AI can name it later)" />
+        <button class="btn btn-primary" id="startBtn"><svg class="icon no-move"><use href="#i-play"/></svg> Start recording</button>
+        <button class="btn btn-ghost" id="pauseBtn" hidden><svg class="icon no-move"><use href="#i-pause"/></svg> Pause</button>
+        <button class="btn btn-ghost btn-sm" id="pipBtn" hidden title="Opens your camera in a small always-on-top window so you can see yourself while you present. The bubble is already drawn into the video, so avoid capturing this window too.">🪟 Self-view</button>
+        <button class="btn btn-danger" id="stopBtn" hidden><svg class="icon no-move"><use href="#i-stop"/></svg> Stop</button>
+        <button class="btn btn-ghost btn-sm" id="cancelBtn" hidden>Discard</button>
+      </div>
+      <div id="linkBox" class="mt-3"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-body">
+        <div class="field"><label>Mode</label>
+          <div class="seg" id="modeSeg" style="width:100%"><button data-m="screen_cam" class="active" style="flex:1">Screen + cam</button><button data-m="screen" style="flex:1">Screen</button><button data-m="cam" style="flex:1">Camera</button></div></div>
+        <div class="opt-group">
+          <label class="toggle"><span>🎙 Microphone</span><input type="checkbox" id="optMic" checked /></label>
+          <select id="micSel" class="sm"></select>
+          <div class="field" id="camRow" style="margin:0"><label for="camSel">📷 Camera</label><select id="camSel" class="sm"></select></div>
+          <label class="toggle" id="sysRow"><span>🔊 System / tab audio</span><input type="checkbox" id="optSys" checked /></label>
+          <label class="toggle"><span>⏱ 3-second countdown</span><input type="checkbox" id="optCount" checked /></label>
+        </div>
+        <div class="field mt-2"><label for="qualSel">Quality</label><select id="qualSel" class="sm"><option value="1080">1080p · sharp text</option><option value="720" selected>720p · balanced</option><option value="480">480p · small files</option></select></div>
+        <p class="text-xs text-muted" style="margin:0">Tip: when sharing a <b>tab</b>, Chrome can include that tab's audio. The camera bubble is drawn into the video, so it shows up whatever you share.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-panel="library" hidden>
+  <div class="toolbar">
+    <div class="search"><svg class="icon"><use href="#i-search"/></svg><input id="libSearch" placeholder="Search recordings" /></div>
+    <span class="grow"></span>
+    <label class="btn btn-ghost btn-sm" style="cursor:pointer"><svg class="icon no-move"><use href="#i-download"/></svg> Upload video<input type="file" id="uploadVideo" accept="video/webm,video/mp4,video/quicktime,.mkv,.m4v" hidden /></label>
+  </div>
+  <div id="uploadProgress"></div>
+  <div class="video-grid" id="videoGrid"></div>
+</section>
+{% endblock %}
+{% block app_scripts %}<script src="/js/apps/recorder.js"></script>{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Pricing — AI Automation Services{% endblock %}
+{% block description %}Fixed-scope delivery plans and platform subscriptions. Transparent inclusions, no invented ROI percentages.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="kicker" data-reveal>Pricing</span>
+    <h1 class="display max-80" data-reveal data-delay="1">Pay for a defined build, not a vague retainer.</h1>
+    <p class="lead" data-reveal data-delay="2">Delivery plans cover scoped implementation. Platform plans cover ongoing agent and workflow usage with a credit ledger. Both are listed in full — nothing is hidden behind “contact us for pricing”.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <h2 class="display center" style="font-size:1.6rem;margin-bottom:26px" data-reveal>Delivery engagements</h2>
+    <div class="pricing-grid">
+      {% for plan in plans %}
+      <div class="card price-card {% if plan.featured %}featured{% endif %}" data-reveal data-delay="{{ loop.index }}">
+        {% if plan.featured %}<span class="badge-featured">Most chosen</span>{% endif %}
+        <div class="plan-name">{{ plan.name }}</div>
+        <div class="plan-tag">{{ plan.tagline }}</div>
+        <div class="price-amount">{{ plan.price }} <small>{{ plan.price_suffix }}</small></div>
+        <ul>
+          {% for feature in plan.features %}
+          <li><svg class="icon"><use href="#i-check"/></svg><span>{{ feature }}</span></li>
+          {% endfor %}
+        </ul>
+        <a class="btn {% if plan.featured %}btn-primary{% else %}btn-ghost{% endif %} btn-block" href="/book?plan={{ plan.name|urlencode }}">{{ plan.cta }}</a>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="center text-xs text-muted mt-3" data-reveal>Prices are starting scopes in USD. The audit confirms the exact build and any third-party usage costs before work begins.</p>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="center max-70 mx-auto" data-reveal>
+      <span class="kicker" style="justify-content:center">Platform subscriptions</span>
+      <h2 class="display">For teams running agents and workflows themselves.</h2>
+      <p class="lead">Every workspace starts on a trial with a credit balance. AI calls debit the ledger only after a provider confirms usage. When credits run out, the API returns a clear payment-required state.</p>
+    </div>
+    <div class="pricing-grid mt-5">
+      {% for key, plan in platform_plans.items() %}
+      <div class="card price-card {% if key == 'growth' %}featured{% endif %}" data-reveal data-delay="{{ loop.index }}">
+        {% if key == 'growth' %}<span class="badge-featured">Best value</span>{% endif %}
+        <div class="plan-name">{{ plan.name }}</div>
+        <div class="plan-tag">
+          {% if key == 'starter' %}One team, one agent, core workflows{% elif key == 'growth' %}Multiple agents and higher monthly credits{% else %}Custom volume, security and support{% endif %}
+        </div>
+        <div class="price-amount">
+          {% if plan.price %}${{ plan.price }} <small>/ month</small>{% else %}Custom{% endif %}
+        </div>
+        <ul>
+          <li><svg class="icon"><use href="#i-check"/></svg><span>{{ "{:,}".format(plan.credits) if plan.credits else 'Custom' }} AI credits / month</span></li>
+          <li><svg class="icon"><use href="#i-check"/></svg><span>{{ plan.agents if plan.agents else 'Unlimited' }} AI agent{{ 's' if plan.agents != 1 else '' }}</span></li>
+          <li><svg class="icon"><use href="#i-check"/></svg><span>Workflow builder, runs and approvals</span></li>
+          <li><svg class="icon"><use href="#i-check"/></svg><span>Client portal, projects and support</span></li>
+          <li><svg class="icon"><use href="#i-check"/></svg><span>Usage ledger with per-call detail</span></li>
+        </ul>
+        {% if plan.price %}
+          <a class="btn {% if key == 'growth' %}btn-primary{% else %}btn-ghost{% endif %} btn-block" href="/register">Start free trial</a>
+        {% else %}
+          <a class="btn btn-ghost btn-block" href="/contact?topic=Enterprise">Talk to us</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% if not stripe_configured %}
+    <div class="notice mx-auto mt-4" style="max-width:760px">
+      <strong>Setup required for online billing.</strong> Stripe is not configured on this deployment, so checkout cannot be created yet. You can still start a trial workspace; plan changes are handled by the team until billing credentials are added.
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="center max-70 mx-auto" data-reveal>
+      <h2 class="display">Questions about scope or billing?</h2>
+      <p class="lead">We would rather clarify than oversell. Ask about credits, overages, data handling or what happens when a provider is down.</p>
+      <div class="btn-row mt-3" style="justify-content:center">
+        <a class="btn btn-primary" href="/book">Book a free audit</a>
+        <a class="btn btn-ghost" href="/faq">Read the FAQ</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "apps/base.html" %}
+{% block main_class %}wide{% endblock %}
+{% block app %}
+<div class="portal-head">
+  <div>
+    <span class="kicker">Project management</span>
+    <h1 id="projTitle">Projects</h1>
+    <p class="text-muted" style="margin:0" id="projSub">Plan work packages, move them across the board, schedule on the Gantt chart and track time.</p>
+  </div>
+  <div class="btn-row" id="projActions" hidden>
+    <button class="btn btn-ghost btn-sm" id="editProjBtn">Project settings</button>
+    <a class="btn btn-ghost btn-sm" id="exportCsv"><svg class="icon no-move"><use href="#i-download"/></svg> CSV</a>
+    <button class="btn btn-primary btn-sm" id="newWpBtn"><svg class="icon no-move"><use href="#i-plus"/></svg> Work package</button>
+  </div>
+</div>
+
+<div class="pm-layout">
+  <div class="panel pm-projects">
+    <div class="panel-head"><h3>Projects</h3><button class="icon-btn sm" id="newProjBtn" title="New project"><svg class="icon"><use href="#i-plus"/></svg></button></div>
+    <div id="projList"></div>
+    <label class="check-row" style="padding:10px 14px;font-size:.8rem"><input type="checkbox" id="showArchived" /> <span>Show archived</span></label>
+  </div>
+  <div id="projMain">
+    <div class="tabs" data-tabs="pm">
+      <button data-tab="overview">Overview</button>
+      <button data-tab="list" class="active">Work packages</button>
+      <button data-tab="board">Board</button>
+      <button data-tab="gantt">Gantt</button>
+      <button data-tab="time">Time</button>
+    </div>
+    <div class="toolbar" id="wpToolbar">
+      <div class="search"><svg class="icon"><use href="#i-search"/></svg><input id="wpSearch" placeholder="Search subject or #id" /></div>
+      <select id="fType"><option value="">All types</option></select>
+      <select id="fStatus"><option value="">All statuses</option></select>
+      <select id="fAssignee"><option value="">Anyone</option><option value="none">Unassigned</option></select>
+      <label class="check-row"><input type="checkbox" id="fClosed" /> <span>Include closed</span></label>
+    </div>
+    <section data-panel="overview" hidden><div id="overviewBox"></div></section>
+    <section data-panel="list"><div class="panel"><div class="table-wrap" id="wpTable"></div></div></section>
+    <section data-panel="board" hidden><div class="board" id="board"></div></section>
+    <section data-panel="gantt" hidden>
+      <div class="toolbar"><div class="seg" id="ganttZoom"><button data-z="28">Days</button><button data-z="10" class="active">Weeks</button><button data-z="3.5">Months</button></div>
+        <span class="text-xs text-muted">Drag a bar to move its dates. Work packages without dates are listed without a bar.</span></div>
+      <div class="gantt" id="gantt"></div>
+    </section>
+    <section data-panel="time" hidden>
+      <div class="grid grid-2" style="grid-template-columns:2fr 1fr;align-items:flex-start">
+        <div class="panel"><div class="panel-head"><h3>Time entries</h3><span class="text-sm" id="timeTotal"></span></div><div class="panel-body flush" id="timeList"></div></div>
+        <div class="panel"><div class="panel-head"><h3>By person</h3></div><div class="panel-body" id="timeByUser"></div></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<aside class="wp-drawer" id="wpDrawer" aria-label="Work package details">
+  <div class="wp-drawer-head"><span id="drawerId" class="mono text-sm text-muted"></span><span class="grow"></span>
+    <button class="icon-btn sm" id="drawerDelete" title="Delete"><svg class="icon"><use href="#i-trash"/></svg></button>
+    <button class="icon-btn sm" id="drawerClose" title="Close">✕</button></div>
+  <div class="wp-drawer-body" id="drawerBody"></div>
+</aside>
+{% endblock %}
+{% block app_scripts %}<script src="/js/apps/projects.js"></script>{% endblock %}

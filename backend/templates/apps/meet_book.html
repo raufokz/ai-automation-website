@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ ev.title }} · {{ prof.display_name }}{% endblock %}
+{% block description %}Book “{{ ev.title }}” ({{ ev.duration }} min) with {{ prof.display_name }}.{% endblock %}
+{% block head %}<link rel="stylesheet" href="/css/apps.css" /><meta name="robots" content="noindex" />{% endblock %}
+{% block content %}
+<div class="meet-wrap" id="meetRoot" data-slug="{{ prof.slug }}" data-event="{{ ev.slug }}" data-duration="{{ ev.duration }}" data-reschedule="{{ reschedule }}" data-title="{{ ev.title }}" data-host="{{ prof.display_name }}">
+  {% if reschedule %}<div class="notice-strip"><span>You are rescheduling an existing booking. Pick a new time — the old one is cancelled automatically.</span></div>{% endif %}
+  <div class="meet-card two" id="meetCard">
+    <div class="meet-info">
+      <a href="/meet/{{ prof.slug }}" class="text-sm text-muted">← {{ prof.display_name }}</a>
+      <h1>{{ ev.title }}</h1>
+      <div class="meta">
+        <div><svg class="icon"><use href="#i-clock"/></svg>{{ ev.duration }} minutes</div>
+        <div><svg class="icon"><use href="#i-chat"/></svg>{% if ev.location_type == 'jitsi' %}Video call (Jitsi link sent on booking){% elif ev.location_type == 'link' %}Online meeting{% elif ev.location_type == 'phone' %}Phone call{% elif ev.location_type == 'in_person' %}In person{% else %}{{ ev.location_value or 'Details on booking' }}{% endif %}</div>
+        {% if ev.requires_confirmation %}<div><svg class="icon"><use href="#i-shield"/></svg>Host confirms each booking</div>{% endif %}
+        <div><svg class="icon"><use href="#i-layers"/></svg><select id="tzSelect" style="padding:7px 10px;font-size:.84rem"></select></div>
+      </div>
+      {% if ev.description %}<p class="text-sm text-muted mt-3" style="white-space:pre-wrap">{{ ev.description }}</p>{% endif %}
+    </div>
+    <div class="meet-cal" id="calPane">
+      <div class="cal-head"><button class="icon-btn" id="prevMonth" aria-label="Previous month">‹</button><strong id="monthLabel"></strong><button class="icon-btn" id="nextMonth" aria-label="Next month">›</button></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <p class="text-xs text-muted mt-2" id="calNote"></p>
+    </div>
+    <div class="meet-slots" id="slotPane"><p class="text-sm text-muted">Pick a highlighted day to see available times.</p></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/js/apps/meet.js"></script>{% endblock %}

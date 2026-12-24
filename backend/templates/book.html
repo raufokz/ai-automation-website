@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}Book a consultation — AI Automation Services{% endblock %}
+{% block description %}Book a free 45-minute automation audit. Real availability, stored requests and email status you can trust.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="kicker" data-reveal>Book a consultation</span>
+    <h1 class="display max-80" data-reveal data-delay="1">{{ settings.booking_note }}</h1>
+    <p class="lead" data-reveal data-delay="2">Pick a date and time below. Slots are checked against the live database, and the team confirms every request by email. No calendar theatre.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="booking-shell">
+      <div class="card glass" data-reveal="left" style="padding:30px">
+        <div class="form-status" id="bookingStatus" role="status" aria-live="polite"></div>
+        <form id="bookingForm" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="bDate">Choose a date</label>
+              <input type="date" id="bDate" name="date" required />
+            </div>
+            <div class="field">
+              <label for="bTimezone">Your timezone</label>
+              <select id="bTimezone" name="timezone">
+                <option value="UTC">UTC</option>
+                <option value="America/New_York">New York (ET)</option>
+                <option value="America/Chicago">Chicago (CT)</option>
+                <option value="America/Denver">Denver (MT)</option>
+                <option value="America/Los_Angeles">Los Angeles (PT)</option>
+                <option value="Europe/London">London (GMT/BST)</option>
+                <option value="Europe/Berlin">Berlin (CET)</option>
+                <option value="Asia/Dubai">Dubai (GST)</option>
+                <option value="Asia/Karachi">Karachi (PKT)</option>
+                <option value="Asia/Kolkata">India (IST)</option>
+                <option value="Asia/Singapore">Singapore (SGT)</option>
+                <option value="Australia/Sydney">Sydney (AET)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Available times <span class="text-xs text-muted" id="slotNote"></span></label>
+            <div class="slot-grid" id="slotGrid">
+              <p class="text-sm text-muted" style="grid-column:1/-1;margin:0">Choose a date to load availability.</p>
+            </div>
+          </div>
+
+          <div class="divider-line"></div>
+          <div class="field-row">
+            <div class="field">
+              <label for="bName">Your name</label>
+              <input id="bName" name="name" autocomplete="name" required maxlength="120" placeholder="Alex Morgan" />
+            </div>
+            <div class="field">
+              <label for="bEmail">Work email</label>
+              <input id="bEmail" name="email" type="email" autocomplete="email" required maxlength="160" placeholder="alex@company.com" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="bCompany">Company</label>
+              <input id="bCompany" name="company" autocomplete="organization" maxlength="160" placeholder="Company name" />
+            </div>
+            <div class="field">
+              <label for="bTopic">Meeting topic</label>
+              <input id="bTopic" name="topic" required maxlength="200" value="{{ request.args.get('topic') or 'Automation audit' }}" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="bNotes">Anything we should prepare for?</label>
+            <textarea id="bNotes" name="notes" maxlength="2000" placeholder="Systems involved, the process that hurts most, and who needs to be on the call."></textarea>
+          </div>
+          <label class="check-row mb-3">
+            <input type="checkbox" id="bConsent" required />
+            <span>I agree to be contacted about this booking and have read the <a href="/privacy">privacy policy</a>.</span>
+          </label>
+          <button class="btn btn-primary btn-block" type="submit" id="bookingSubmit">Request this slot <svg class="icon"><use href="#i-arrow"/></svg></button>
+          <p class="form-note mt-2">The slot is held as <strong>pending</strong> until the team confirms it. Double-booking is blocked per date, time and timezone.</p>
+        </form>
+      </div>
+
+      <div data-reveal="right">
+        <div class="card mb-3">
+          <span class="kicker" style="margin-bottom:10px">What you get</span>
+          <ul style="list-style:none;padding:0;margin:0">
+            <li style="display:flex;gap:10px;margin-bottom:13px"><svg class="icon text-cyan" style="margin-top:3px"><use href="#i-check"/></svg><span>A structured walkthrough of one or two workflows</span></li>
+            <li style="display:flex;gap:10px;margin-bottom:13px"><svg class="icon text-cyan" style="margin-top:3px"><use href="#i-check"/></svg><span>A ranked list of 5–8 automation candidates</span></li>
+            <li style="display:flex;gap:10px;margin-bottom:13px"><svg class="icon text-cyan" style="margin-top:3px"><use href="#i-check"/></svg><span>Estimated hours saved and build complexity</span></li>
+            <li style="display:flex;gap:10px"><svg class="icon text-cyan" style="margin-top:3px"><use href="#i-check"/></svg><span>The document is yours to keep, whether or not you engage us</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1.02rem">Office hours</h3>
+          <p class="text-sm mb-2">{{ settings.booking_start }} – {{ settings.booking_end }}, Monday to Friday. Slots are {{ settings.booking_slot_minutes }} minutes.</p>
+          <div class="divider-line"></div>
+          <p class="text-sm mb-0">Need a different time or a longer workshop? <a href="/contact">Send a request</a> and we will arrange it manually.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const form = document.getElementById('bookingForm');
+  const dateInput = document.getElementById('bDate');
+  const tzInput = document.getElementById('bTimezone');
+  const grid = document.getElementById('slotGrid');
+  const note = document.getElementById('slotNote');
+  const status = document.getElementById('bookingStatus');
+  const submit = document.getElementById('bookingSubmit');
+  let selected = '';
+  let loadedFor = '';
+
+  const today = new Date();
+  const max = new Date();
+  max.setDate(max.getDate() + 90);
+  dateInput.min = today.toISOString().slice(0, 10);
+  dateInput.max = max.toISOString().slice(0, 10);
+  dateInput.value = today.toISOString().slice(0, 10);
+  try {
+    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (detected) {
+      const option = [...tzInput.options].find((o) => o.value === detected);
+      if (option) tzInput.value = detected;
+    }
+  } catch (e) {}
+
+  function show(kind, message) {
+    status.className = 'form-status show ' + kind;
+    status.textContent = message;
+  }
+
+  async function loadSlots() {
+    const date = dateInput.value;
+    if (!date) return;
+    selected = '';
+    loadedFor = date;
+    note.textContent = 'Loading…';
+    grid.innerHTML = '<p class="text-sm text-muted" style="grid-column:1/-1;margin:0">Checking availability…</p>';
+    try {
+      const res = await fetch('/api/public/availability?date=' + encodeURIComponent(date));
+      const data = await res.json();
+      if (loadedFor !== date) return;
+      if (data.note && (!data.slots || !data.slots.length)) {
+        note.textContent = '';
+        grid.innerHTML = '<p class="text-sm text-muted" style="grid-column:1/-1;margin:0">' + data.note + '</p>';
+        return;
+      }
+      note.textContent = data.slots ? data.slots.length + ' slots' : '';
+      const available = (data.slots || []).filter((s) => s.available);
+      if (!available.length) {
+        grid.innerHTML = '<p class="text-sm text-muted" style="grid-column:1/-1;margin:0">No open slots on this date. Try another day.</p>';
+        return;
+      }
+      grid.innerHTML = '';
+      available.forEach((slot) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slot';
+        btn.textContent = slot.time;
+        btn.addEventListener('click', () => {
+          grid.querySelectorAll('.slot').forEach((s) => s.classList.remove('selected'));
+          btn.classList.add('selected');
+          selected = slot.time;
+        });
+        grid.appendChild(btn);
+      });
+    } catch (err) {
+      grid.innerHTML = '<p class="text-sm text-muted" style="grid-column:1/-1;margin:0">Could not load availability. Try again.</p>';
+    }
+  }
+
+  dateInput.addEventListener('change', loadSlots);
+  loadSlots();
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    if (!selected) { show('warn', 'Pick an available time slot first.'); return; }
+    submit.classList.add('is-loading');
+    submit.disabled = true;
+    const payload = {
+      name: form.name.value.trim(),
+      email: form.email.value.trim(),
+      company: form.company.value.trim(),
+      topic: form.topic.value.trim(),
+      date: dateInput.value,
+      time: selected,
+      timezone: tzInput.value,
+      notes: form.notes.value.trim(),
+    };
+    try {
+      const res = await fetch('/api/bookings', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload), credentials: 'same-origin',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        show('err', data.error || 'The booking could not be saved.');
+        loadSlots();
+      } else {
+        show('ok', 'Request #' + data.booking_id + ' received for ' + payload.date + ' at ' + payload.time + ' (' + payload.timezone + '). Status: pending confirmation.');
+        selected = '';
+        loadSlots();
+      }
+    } catch (err) {
+      show('err', 'Network error. Please try again.');
+    } finally {
+      submit.classList.remove('is-loading');
+      submit.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

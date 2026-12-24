@@ -1,0 +1,78 @@
+{% extends "apps/base.html" %}
+{% block main_class %}wide{% endblock %}
+{% block app %}
+<div class="portal-head">
+  <div>
+    <span class="kicker">Support inbox</span>
+    <h1>Inbox</h1>
+    <p class="text-muted" style="margin:0">Website live chat and API conversations in one shared inbox with assignments, labels and canned replies.</p>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-ghost btn-sm" id="newConvBtn"><svg class="icon no-move"><use href="#i-plus"/></svg> New conversation</button>
+  </div>
+</div>
+
+<div class="tabs" data-tabs="inbox">
+  <button data-tab="conversations" class="active">Conversations</button>
+  <button data-tab="contacts">Contacts</button>
+  <button data-tab="reports">Reports</button>
+  <button data-tab="settings">Channels &amp; settings</button>
+</div>
+
+<section data-panel="conversations">
+  <div class="inbox-grid">
+    <div class="inbox-col">
+      <div class="inbox-col-head">
+        <div class="seg" id="assigneeSeg">
+          <button data-a="me">Mine <span id="cntMine"></span></button>
+          <button data-a="unassigned">Unassigned <span id="cntUn"></span></button>
+          <button data-a="all" class="active">All</button>
+        </div>
+        <div class="row">
+          <select id="statusFilter" class="sm" style="width:auto">
+            <option value="open">Open</option><option value="pending">Pending</option>
+            <option value="snoozed">Snoozed</option><option value="resolved">Resolved</option><option value="all">All statuses</option>
+          </select>
+          <input id="convSearch" class="sm grow" placeholder="Search…" />
+        </div>
+      </div>
+      <div class="inbox-list" id="convList"></div>
+    </div>
+    <div class="inbox-col" id="threadCol">
+      <div class="empty-state" style="margin:auto"><div class="card-icon"><svg class="icon"><use href="#i-chat"/></svg></div><h3>Select a conversation</h3><p>New website chats appear here instantly.</p></div>
+    </div>
+    <div class="inbox-col inbox-contact" id="contactCol" style="overflow-y:auto"></div>
+  </div>
+</section>
+
+<section data-panel="contacts" hidden>
+  <div class="toolbar"><div class="search"><svg class="icon"><use href="#i-search"/></svg><input id="contactSearch" placeholder="Search contacts by name, email, phone or company" /></div></div>
+  <div class="panel"><div class="table-wrap" id="contactsTable"></div></div>
+</section>
+
+<section data-panel="reports" hidden>
+  <div class="metric-grid" id="reportMetrics"></div>
+  <div class="grid grid-2">
+    <div class="panel"><div class="panel-head"><h3>New conversations · last 14 days</h3></div><div class="panel-body" id="reportDaily"></div></div>
+    <div class="panel"><div class="panel-head"><h3>Agents</h3></div><div class="panel-body flush" id="reportAgents"></div></div>
+  </div>
+</section>
+
+<section data-panel="settings" hidden>
+  <div class="panel mb-3">
+    <div class="panel-head"><h3>Channels</h3><button class="btn btn-sm btn-soft" id="addChannelBtn"><svg class="icon no-move"><use href="#i-plus"/></svg> Add channel</button></div>
+    <div class="panel-body flush" id="channelsList"></div>
+  </div>
+  <div class="grid grid-2">
+    <div class="panel">
+      <div class="panel-head"><h3>Canned responses</h3><button class="btn btn-sm btn-ghost" id="addCannedBtn">Add</button></div>
+      <div class="panel-body flush" id="cannedList"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Labels</h3><button class="btn btn-sm btn-ghost" id="addLabelBtn">Add</button></div>
+      <div class="panel-body flush" id="labelsList"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block app_scripts %}<script src="/js/apps/inbox.js"></script>{% endblock %}

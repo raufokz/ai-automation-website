@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+{% block title %}Client portal — AI Automation Services{% endblock %}
+{% block description %}Your workspace: requests, quotes, projects, milestones, documents, agents, bookings, support and billing.{% endblock %}
+{% block og_title %}Client portal — AI Automation Services{% endblock %}
+{% block body_class %}portal-page{% endblock %}
+
+{% block content %}
+<div class="portal-shell">
+  <aside class="portal-side" id="portalSide">
+    <div class="portal-org" id="portalOrg">
+      <div class="portal-org-badge" id="portalOrgBadge">•</div>
+      <div>
+        <strong id="portalOrgName">Workspace</strong>
+        <small id="portalOrgPlan">Loading…</small>
+      </div>
+    </div>
+    <nav class="portal-nav" id="portalNav" aria-label="Portal sections">
+      <button data-pview="overview" class="active"><svg class="icon"><use href="#i-layers"/></svg>Overview <span class="pill" id="noticePill" title="Unread notifications" hidden>0</span></button>
+      <button data-pview="requests"><svg class="icon"><use href="#i-doc"/></svg>Requests &amp; quotes</button>
+      <button data-pview="projects"><svg class="icon"><use href="#i-flow"/></svg>Projects</button>
+      <button data-pview="documents"><svg class="icon"><use href="#i-spark"/></svg>Document AI</button>
+      <button data-pview="agents"><svg class="icon"><use href="#i-chat"/></svg>AI agents</button>
+      <button data-pview="bookings"><svg class="icon"><use href="#i-clock"/></svg>Bookings</button>
+      <button data-pview="support"><svg class="icon"><use href="#i-shield"/></svg>Support</button>
+      <button data-pview="billing"><svg class="icon"><use href="#i-bolt"/></svg>Billing &amp; credits</button>
+      <button data-pview="team"><svg class="icon"><use href="#i-lead"/></svg>Team</button>
+      <button data-pview="settings"><svg class="icon"><use href="#i-menu"/></svg>Settings</button>
+    </nav>
+    <div class="portal-side-foot">
+      <a href="/apps" class="btn btn-sm btn-primary btn-block">Open workspace apps</a>
+      <a href="/book" class="btn btn-sm btn-soft btn-block">Book a consultation</a>
+      <button class="btn btn-sm btn-ghost btn-block" id="portalLogout">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="portal-main">
+    <div class="portal-mobile-bar">
+      <button class="btn btn-sm btn-ghost" id="portalMenuToggle" aria-expanded="false" aria-controls="portalSide">
+        <svg class="icon"><use href="#i-menu"/></svg> Menu
+      </button>
+      <span class="text-xs text-muted" id="portalMobileOrg"></span>
+    </div>
+
+    <div class="form-status" id="portalStatus" role="status" aria-live="polite"></div>
+
+    <!-- ══════════ OVERVIEW ══════════ -->
+    <section class="portal-view" id="pview-overview">
+      <div class="portal-head">
+        <div>
+          <span class="kicker">Workspace</span>
+          <h1 id="welcomeName">Welcome back</h1>
+          <p class="text-muted" style="margin:0">Here is the current state of your work with us.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-ghost btn-sm" href="/book">Book a call</a>
+          <button class="btn btn-primary btn-sm" data-pgoto="requests">New request</button>
+        </div>
+      </div>
+      <div class="metric-grid" id="overviewMetrics"></div>
+      <div class="grid grid-2">
+        <div class="panel">
+          <div class="panel-head"><h3>Active projects</h3><button class="link-arrow text-sm" data-pgoto="projects">All projects</button></div>
+          <div class="panel-body flush" id="overviewProjects"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Recent requests</h3><button class="link-arrow text-sm" data-pgoto="requests">All requests</button></div>
+          <div class="panel-body flush" id="overviewRequests"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Next consultation</h3><button class="link-arrow text-sm" data-pgoto="bookings">Bookings</button></div>
+          <div class="panel-body" id="overviewBooking"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Notifications</h3><button class="link-arrow text-sm" id="markAllRead">Mark all read</button></div>
+          <div class="panel-body flush" id="overviewNotifications"></div>
+        </div>
+      </div>
+      <div class="panel mt-3">
+        <div class="panel-head"><h3>Credit ledger</h3><span class="text-xs text-muted">Latest 10 entries</span></div>
+        <div class="panel-body flush" id="overviewLedger"></div>
+      </div>
+    </section>
+
+    <!-- ══════════ REQUESTS ══════════ -->
+    <section class="portal-view" id="pview-requests" hidden>
+      <div class="portal-head">
+        <div><span class="kicker">Service requests</span><h1>Requests &amp; quotations</h1><p class="text-muted" style="margin:0">Submit a new request, track review status and accept or reject a quotation.</p></div>
+        <button class="btn btn-primary btn-sm" id="toggleRequestForm">New request</button>
+      </div>
+
+      <div class="panel mb-3" id="requestFormPanel" hidden>
+        <div class="panel-head"><h3>Describe the work</h3><button class="icon-btn" id="closeRequestForm" aria-label="Close">✕</button></div>
+        <div class="panel-body">
+          <form id="requestForm" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="reqService">Service</label>
+                <select id="reqService" required>
+                  <option value="">Choose a service</option>
+                  {% for service in services %}<option value="{{ service.title }}">{{ service.title }}</option>{% endfor %}
+                  <option value="General inquiry">General inquiry</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="reqBudget">Budget range</label>
+                <select id="reqBudget">
+                  <option value="">Not sure yet</option>
+                  <option>Under $5,000</option>
+                  <option>$5,000 – $10,000</option>
+                  <option>$10,000 – $25,000</option>
+                  <option>$25,000+</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="reqProblem">What needs to change?</label>
+              <textarea id="reqProblem" required maxlength="4000" placeholder="The process, who does it today, how often, and where it breaks."></textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="reqTimeline">Timeline</label>
+                <select id="reqTimeline">
+                  <option value="">Flexible</option>
+                  <option>As soon as possible</option>
+                  <option>Within 1 month</option>
+                  <option>1 – 3 months</option>
+                  <option>Just exploring</option>
+                </select>
+              </div>
+              <div class="field" style="display:flex;align-items:flex-end">
+                <button class="btn btn-primary btn-block" type="submit" id="requestSubmit">Submit request</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="requestsList"></div>
+    </section>
+
+    <!-- ══════════ PROJECTS ══════════ -->
+    <section class="portal-view" id="pview-projects" hidden>
+      <div class="portal-head">
+        <div><span class="kicker">Delivery</span><h1>Projects &amp; milestones</h1><p class="text-muted" style="margin:0">Approve completed milestones, read team messages and download deliverables.</p></div>
+      </div>
+      <div class="split-portal">
+        <div class="panel" id="projectsListPanel"><div class="panel-head"><h3>Projects</h3></div><div class="panel-body flush" id="projectsList"></div></div>
+        <div id="projectDetail"><div class="empty-state"><div class="card-icon"><svg class="icon"><use href="#i-flow"/></svg></div><h3>Select a project</h3><p>Choose a project to see milestones, messages and files.</p></div></div>
+      </div>
+    </section>
+
+    <!-- ══════════ DOCUMENTS ══════════ -->
+    <section class="portal-view" id="pview-documents" hidden>
+      <div class="portal-head">
+        <div><span class="kicker">Document AI</span><h1>Extract structured data</h1><p class="text-muted" style="margin:0">Upload a PDF, DOCX or text file. Text is parsed locally; structured extraction requires a configured AI provider.</p></div>
+      </div>
+      <div class="notice-strip" id="docSetupNote" hidden><svg class="icon"><use href="#i-shield"/></svg><span>AI provider is not configured. Uploads are still parsed to text, but field extraction will stop at <span class="mono text-xs">setup_required</span>.</span></div>
+      <div class="panel mb-3">
+        <div class="panel-head"><h3>Upload a document</h3></div>
+        <div class="panel-body">
+          <form id="extractionForm" class="flex flex-wrap" style="gap:14px;align-items:flex-end">
+            <div class="field" style="flex:1;min-width:220px;margin:0">
+              <label for="extractionFile">Document</label>
+              <input type="file" id="extractionFile" accept=".pdf,.docx,.txt,.md,.csv" required />
+            </div>
+            <button class="btn btn-primary" type="submit" id="extractionSubmit">Upload &amp; extract</button>
+          </form>
+          <p class="form-note mt-2" style="margin-bottom:0">Max 16 MB. Files are stored privately and served only through authorised routes.</p>
+        </div>
+      </div>
+      <div class="panel"><div class="panel-head"><h3>Extractions</h3><button class="btn btn-sm btn-ghost" id="refreshExtractions">Refresh</button></div><div class="panel-body flush" id="extractionsList"></div></div>
+    </section>
+
+    <!-- ══════════ AGENTS ══════════ -->
+    <section class="portal-view" id="pview-agents" hidden>
+      <div class="portal-head">
+        <div><span class="kicker">AI agents</span><h1>Test your assistants</h1><p class="text-muted" style="margin:0">Agents answer from the knowledge your team uploaded. Usage is metered in credits.</p></div>
+      </div>
+      <div class="notice-strip" id="agentSetupNote" hidden><svg class="icon"><use href="#i-shield"/></svg><span>No AI provider is configured. Agent tests return <span class="mono text-xs">setup_required</span> instead of a fabricated answer.</span></div>
+      <div class="split-portal">
+        <div class="panel"><div class="panel-head"><h3>Agents</h3></div><div class="panel-body flush" id="agentsList"></div></div>
+        <div class="panel">
+          <div class="panel-head"><h3 id="agentTestTitle">Agent test</h3><span class="text-xs text-muted" id="agentTestMeta"></span></div>
+          <div class="panel-body">
+            <div class="chat-box" id="agentChat"><p class="text-sm text-muted">Select an agent to start a test conversation.</p></div>
+            <form id="agentTestForm" class="flex mt-2" style="gap:10px" hidden>
+              <input id="agentTestInput" placeholder="Ask a question…" maxlength="2000" autocomplete="off" required />
+              <button class="btn btn-primary" type="submit" id="agentTestSubmit">Send</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ BOOKINGS ══════════ -->
+    <section class="portal-view" id="pview-bookings" hidden>
+      <div class="portal-head">
+        <div><span class="kicker">Consultations</span><h1>Your bookings</h1><p class="text-muted" style="margin:0">Pending bookings are confirmed by the team. You can cancel a pending or confirmed slot.</p></div>
+        <a class="btn btn-primary btn-sm" href="/book">Book another slot</a>
+      </div>
+      <div class="panel"><div class="panel-head"><h3>All bookings</h3><button class="btn btn-sm btn-ghost" id="refreshBookings">Refresh</button></div><div class="panel-body flush" id="bookingsList"></div></div>
+    </section>
+
+    <!-- ══════════ SUPPORT ══════════ -->
+    <section class="portal-view" id="pview-support" hidden>
+      <div class="portal-head">
+        <div><span class="kicker">Support</span><h1>Tickets</h1><p class="text-muted" style="margin:0">Open a ticket and the team replies here. Email is sent when configured.</p></div>
+        <button class="btn btn-primary btn-sm" id="toggleTicketForm">New ticket</button>
+      </div>
+      <div class="panel mb-3" id="ticketFormPanel" hidden>
+        <div class="panel-head"><h3>New ticket</h3><button class="icon-btn" id="closeTicketForm" aria-label="Close">✕</button></div>
+        <div class="panel-body">
+          <form id="ticketForm" novalidate>
+            <div class="field-row">
+              <div class="field"><label for="ticketSubject">Subject</label><input id="ticketSubject" required maxlength="200" placeholder="Short summary" /></div>
+              <div class="field"><label for="ticketPriority">Priority</label>
+                <select id="ticketPriority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select>
+              </div>
+            </div>
+            <div class="field"><label for="ticketMessage">Message</label><textarea id="ticketMessage" required maxlength="4000" placeholder="What happened, what you expected, and any relevant links."></textarea></div>
+            <button class="btn btn-primary" type="submit" id="ticketSubmit">Open ticket</button>
+          </form>
+        </div>
+      </div>
+      <div class="split-portal">
+        <div class="panel"><div class="panel-head"><h3>Tickets</h3></div><div class="panel-body flush" id="ticketsList"></div></div>
+        <div id="ticketDetail"><div class="empty-state"><div class="card-icon"><svg class="icon"><use href="#i-chat"/></svg></div><h3>Select a ticket</h3><p>Choose a ticket to read the thread and reply.</p></div></div>
+      </div>
+    </section>
+
+    <!-- ══════════ BILLING ══════════ -->
+    <section class="portal-view" id="pview-billing" hidden>
+      <div class="portal-head">
+        <div><span class="kicker">Billing</span><h1>Plan, credits &amp; invoices</h1><p class="text-muted" style="margin:0">The ledger is the source of truth. Checkout requires Stripe to be configured.</p></div>
+        <button class="btn btn-sm btn-ghost" id="refreshBilling">Refresh</button>
+      </div>
+      <div class="metric-grid" id="billingMetrics"></div>
+      <div class="notice-strip" id="billingSetupNote" hidden><svg class="icon"><use href="#i-shield"/></svg><span>Stripe is not configured on this deployment. Plan changes are handled by the team; no checkout can be created.</span></div>
+      <div class="panel mb-3">
+        <div class="panel-head"><h3>Plans</h3><button class="btn btn-sm btn-ghost" id="stripePortalBtn">Manage in Stripe</button></div>
+        <div class="panel-body"><div class="grid grid-3" id="billingPlans"></div></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="panel"><div class="panel-head"><h3>Usage by kind</h3></div><div class="panel-body flush" id="usageByKind"></div></div>
+        <div class="panel"><div class="panel-head"><h3>Ledger</h3></div><div class="panel-body flush" id="billingLedger"></div></div>
+      </div>
+      <div class="panel mt-3"><div class="panel-head"><h3>Invoices</h3></div><div class="panel-body flush" id="billingInvoices"></div></div>
+    </section>
+
+    <!-- ══════════ TEAM ══════════ -->
+    <section class="portal-view" id="pview-team" hidden>
+      <div class="portal-head">
+        <div><span class="kicker">Workspace</span><h1>Team &amp; access</h1><p class="text-muted" style="margin:0">Owners and admins can invite members and change roles. Access is scoped per workspace.</p></div>
+        <button class="btn btn-primary btn-sm" id="toggleInviteForm">Invite member</button>
+      </div>
+      <div class="panel mb-3" id="inviteFormPanel" hidden>
+        <div class="panel-head"><h3>Invite a member</h3><button class="icon-btn" id="closeInviteForm" aria-label="Close">✕</button></div>
+        <div class="panel-body">
+          <form id="inviteForm" class="flex flex-wrap" style="gap:12px;align-items:flex-end">
+            <div class="field" style="flex:2;min-width:220px;margin:0"><label for="inviteEmail">Email</label><input id="inviteEmail" type="email" required maxlength="160" placeholder="teammate@company.com" /></div>
+            <div class="field" style="flex:1;min-width:150px;margin:0"><label for="inviteRole">Role</label>
+              <select id="inviteRole"><option value="member">Member</option><option value="admin">Admin</option><option value="client">Client</option><option value="viewer">Viewer</option></select>
+            </div>
+            <button class="btn btn-primary" type="submit" id="inviteSubmit">Send invite</button>
+          </form>
+          <p class="form-note mt-2" style="margin-bottom:0" id="inviteFormNote">If email delivery is not configured, the invite link is returned here so you can share it manually.</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="panel"><div class="panel-head"><h3>Members</h3><span class="text-xs text-muted" id="yourRole"></span></div><div class="panel-body flush" id="membersList"></div></div>
+        <div class="panel"><div class="panel-head"><h3>Pending invitations</h3></div><div class="panel-body flush" id="invitesList"></div></div>
+      </div>
+    </section>
+
+    <!-- ══════════ SETTINGS ══════════ -->
+    <section class="portal-view" id="pview-settings" hidden>
+      <div class="portal-head">
+        <div><span class="kicker">Account</span><h1>Settings</h1><p class="text-muted" style="margin:0">Update your profile, password and notification preferences.</p></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="panel">
+          <div class="panel-head"><h3>Profile</h3></div>
+          <div class="panel-body">
+            <form id="profileForm" novalidate>
+              <div class="field"><label for="profileName">Name</label><input id="profileName" maxlength="120" required /></div>
+              <div class="field"><label for="profileCompany">Company</label><input id="profileCompany" maxlength="160" /></div>
+              <div class="field"><label for="profilePhone">Phone</label><input id="profilePhone" maxlength="40" /></div>
+              <div class="field"><label>Email</label><input id="profileEmail" disabled /><div class="hint" id="verifyNote"></div></div>
+              <button class="btn btn-primary" type="submit" id="profileSubmit">Save profile</button>
+            </form>
+          </div>
+        </div>
+        <div>
+          <div class="panel mb-3">
+            <div class="panel-head"><h3>Password</h3></div>
+            <div class="panel-body">
+              <form id="passwordForm" novalidate>
+                <div class="field"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" required /></div>
+                <div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required /></div>
+                <button class="btn btn-soft" type="submit" id="passwordSubmit">Update password</button>
+              </form>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Notifications</h3></div>
+            <div class="panel-body">
+              <label class="check-row mb-3"><input type="checkbox" id="prefInApp" checked /> <span>In-app notifications</span></label>
+              <label class="check-row mb-3"><input type="checkbox" id="prefEmail" /> <span>Email notifications (requires email delivery to be configured)</span></label>
+              <button class="btn btn-soft" id="prefsSubmit">Save preferences</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/js/portal.js" defer></script>
+{% endblock %}

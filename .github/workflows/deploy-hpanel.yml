@@ -1,0 +1,206 @@
+name: Deploy to Hostinger (hPanel)
+
+# Builds the Next.js app (flowmind-ai/), rehearses the server steps against a
+# throwaway database, then uploads it to Hostinger over SSH. The deploy job is
+# skipped until the repository variable HOSTINGER_DOMAIN is set.
+# Setup: DEPLOY-HOSTINGER.md
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "flowmind-ai/**"
+      - ".github/workflows/deploy-hpanel.yml"
+  pull_request:
+    paths:
+      - "flowmind-ai/**"
+      - ".github/workflows/deploy-hpanel.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-hpanel-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash # also fails a step when a command inside a pipe fails
+
+jobs:
+  build:
+    name: Build and rehearse
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-only
+          MARIADB_DATABASE: app
+          MARIADB_USER: app
+          MARIADB_PASSWORD: ci-only-password
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    outputs:
+      id: ${{ steps.package.outputs.id }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: flowmind-ai/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: flowmind-ai
+
+      - name: Type check
+        run: npm run typecheck
+        working-directory: flowmind-ai
+
+      - name: Build
+        run: npm run build
+        working-directory: flowmind-ai
+        env:
+          NEXT_OUTPUT: standalone
+          NEXT_TELEMETRY_DISABLED: 1
+          # Built into the pages, so a new domain needs a new build.
+          NEXT_PUBLIC_APP_URL: ${{ vars.APP_URL || (vars.HOSTINGER_DOMAIN && format('https://{0}', vars.HOSTINGER_DOMAIN)) || 'http://localhost:3000' }}
+
+      - name: Package
+        id: package
+        working-directory: flowmind-ai
+        run: |
+          id="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          mkdir release
+          cp -a .next/standalone/. release/
+          cp -a .next/static release/.next/static
+          cp -a public release/public
+          cp deploy/hostinger/{app.js,env-file.js,apply-schema.js,boot-check.js,cron.sh} release/
+          cp scripts/sql/schema.sql release/
+          echo "$id" > release/public/deploy-id.txt
+          rm -f release/.env release/.env.local
+          tar -C release -czf ../release.tar.gz .
+          du -sh release ../release.tar.gz
+
+      # The same script the server runs, against a pretend Hostinger home.
+      - name: Rehearse the server steps
+        env:
+          ID: ${{ steps.package.outputs.id }}
+        run: |
+          home="$RUNNER_TEMP/home"
+          site="$home/domains/rehearsal.example"
+          mkdir -p "$site/public_html" "$site/app/releases/$ID"
+          echo "placeholder" > "$site/public_html/default.php"
+          tar -xzf release.tar.gz -C "$site/app/releases/$ID"
+          printf '%s\n' MYSQL_HOST=127.0.0.1 MYSQL_DATABASE=app MYSQL_USER=app \
+            MYSQL_PASSWORD=ci-only-password TOOLS_ENCRYPTION_KEY=ci-only-key > "$site/app/.env"
+
+          script=flowmind-ai/deploy/hostinger/server.sh
+          HOME="$home" NODE_BIN="$(command -v node)" bash "$script" activate rehearsal.example "$ID"
+          test "$(readlink "$site/app/current")" = "releases/$ID"
+          grep -q 'PassengerStartupFile app.js' "$site/public_html/nodeapp/.htaccess"
+          grep -q '^# BEGIN ai-automation app' "$site/public_html/.htaccess"
+
+          HOME="$home" bash "$script" rollback rehearsal.example
+          test ! -e "$site/app/current"
+          test ! -e "$site/public_html/nodeapp"
+          test ! -e "$site/public_html/.htaccess"
+
+      - name: Keep the release for the deploy job
+        uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: release.tar.gz
+          retention-days: 3
+
+  deploy:
+    name: Deploy to Hostinger
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.HOSTINGER_DOMAIN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOMAIN: ${{ vars.HOSTINGER_DOMAIN }}
+      ID: ${{ needs.build.outputs.id }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download the release
+        uses: actions/download-artifact@v4
+        with:
+          name: release
+
+      - name: Connect to Hostinger
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_PORT || '65002' }}
+          SSH_USER: ${{ secrets.HOSTINGER_USER }}
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+        run: |
+          if [ -z "$SSH_HOST" ]; then echo "::error::Add the secret HOSTINGER_HOST."; exit 1; fi
+          if [ -z "$SSH_USER" ]; then echo "::error::Add the secret HOSTINGER_USER."; exit 1; fi
+          if [ -z "$SSH_KEY" ]; then echo "::error::Add the secret HOSTINGER_SSH_KEY."; exit 1; fi
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/hostinger_key
+          chmod 600 ~/.ssh/hostinger_key
+          ssh-keyscan -p "$SSH_PORT" -T 15 -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          {
+            echo "Host hostinger"
+            echo "  HostName $SSH_HOST"
+            echo "  Port $SSH_PORT"
+            echo "  User $SSH_USER"
+            echo "  IdentityFile ~/.ssh/hostinger_key"
+            echo "  IdentitiesOnly yes"
+            echo "  StrictHostKeyChecking yes"
+            echo "  ServerAliveInterval 30"
+          } >> ~/.ssh/config
+          ssh hostinger true
+          echo "Connected."
+
+      - name: Upload
+        run: |
+          releases="domains/$DOMAIN/app/releases"
+          ssh hostinger "set -e
+            rm -rf '$releases/.incoming'
+            mkdir -p '$releases/.incoming'
+            tar -xzf - -C '$releases/.incoming'
+            mv '$releases/.incoming' '$releases/$ID'" < release.tar.gz
+
+      - name: Activate
+        id: activate
+        run: ssh hostinger "bash -s -- activate '$DOMAIN' '$ID'" < flowmind-ai/deploy/hostinger/server.sh
+
+      - name: Check the website
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_HOST }}
+        run: bash flowmind-ai/deploy/hostinger/verify.sh "$DOMAIN" "$ID" "$SSH_HOST"
+
+      - name: Undo
+        if: ${{ (failure() || cancelled()) && steps.activate.outcome != 'skipped' }}
+        run: |
+          ssh hostinger "bash -s -- report '$DOMAIN'" < flowmind-ai/deploy/hostinger/server.sh || true
+          ssh hostinger "bash -s -- rollback '$DOMAIN'" < flowmind-ai/deploy/hostinger/server.sh
+
+      - name: Finish
+        run: |
+          ssh hostinger "bash -s -- finish '$DOMAIN'" < flowmind-ai/deploy/hostinger/server.sh
+          {
+            echo "## Live on Hostinger"
+            echo
+            echo "https://$DOMAIN runs release \`$ID\`."
+          } >> "$GITHUB_STEP_SUMMARY"

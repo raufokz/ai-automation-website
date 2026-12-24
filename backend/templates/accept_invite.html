@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Accept invitation — AI Automation Services{% endblock %}
+{% block description %}Join your team's workspace on AI Automation Services.{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <aside class="auth-aside">
+    <div>
+      <a class="brand" href="/"><img src="/images/logo.png" alt="" width="34" height="34" /><span>AI Automation <em>Services</em></span></a>
+      <p class="auth-quote mt-4">You have been invited to a workspace. <em>Accept it and you are in.</em></p>
+      <div class="auth-points">
+        <div><svg class="icon"><use href="#i-check"/></svg><span>See shared projects and milestones</span></div>
+        <div><svg class="icon"><use href="#i-check"/></svg><span>Reply to support threads with the team</span></div>
+        <div><svg class="icon"><use href="#i-check"/></svg><span>Access only what your role allows</span></div>
+      </div>
+    </div>
+    <p class="text-xs text-muted">Invitations expire after 7 days. Ask an owner or admin to resend one if yours has lapsed.</p>
+  </aside>
+
+  <div class="auth-main">
+    <div class="auth-card">
+      <div class="form-status" id="inviteStatus" role="status" aria-live="polite"></div>
+      <h1>Accept your invitation</h1>
+      <p class="lead" id="inviteLead">Set a password if this is your first time. If you already have an account, you will be added to the workspace.</p>
+
+      <form id="inviteForm" novalidate>
+        <div class="field">
+          <label for="iName">Your name</label>
+          <input id="iName" name="name" autocomplete="name" maxlength="120" placeholder="Alex Morgan" />
+          <div class="hint">Used only if a new account is created.</div>
+        </div>
+        <div class="field">
+          <label for="iPassword">Set a password</label>
+          <input id="iPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" />
+          <div class="hint">Leave blank if you already have an account and will sign in separately.</div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" id="inviteSubmit">Join workspace <svg class="icon"><use href="#i-arrow"/></svg></button>
+      </form>
+
+      <p class="auth-alt">Already a member? <a href="/login">Sign in</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const form = document.getElementById('inviteForm');
+  const status = document.getElementById('inviteStatus');
+  const submit = document.getElementById('inviteSubmit');
+  const token = new URLSearchParams(location.search).get('token') || '';
+  function show(kind, message) {
+    status.className = 'form-status show ' + kind;
+    status.textContent = message;
+  }
+  if (!token) {
+    show('err', 'This page needs an invitation token. Open the link from your invitation email.');
+    submit.disabled = true;
+    return;
+  }
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    submit.disabled = true;
+    submit.classList.add('is-loading');
+    try {
+      const res = await fetch('/api/auth/invite/accept', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          token,
+          name: form.name.value.trim(),
+          password: form.password.value,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        show('err', data.error || 'The invitation could not be accepted.');
+        return;
+      }
+      show('ok', 'You joined the workspace. Opening your portal…');
+      setTimeout(() => { location.href = '/portal'; }, 600);
+    } catch (err) {
+      show('err', 'Network error. Please try again.');
+    } finally {
+      submit.disabled = false;
+      submit.classList.remove('is-loading');
+    }
+  });
+})();
+</script>
+{% endblock %}

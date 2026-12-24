@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{% if tool %}{{ tool.name }} — {% endif %}Workspace apps — AI Automation Services{% endblock %}
+{% block description %}Your workspace apps: inbox, scheduling, projects, docs, AI images, voice, dictation, SEO and screen recording.{% endblock %}
+{% block body_class %}portal-page apps-page{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/css/apps.css" />
+<meta name="robots" content="noindex" />
+{% endblock %}
+
+{% block content %}
+<svg class="svg-defs" aria-hidden="true" focusable="false">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2L5.5 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 10.5l5-3v9l-5-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-kanban" viewBox="0 0 24 24"><rect x="3.5" y="4" width="5" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="10" y="4" width="5" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="16.5" y="4" width="4" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="portal-shell apps-shell">
+  <aside class="portal-side" id="portalSide">
+    <div class="portal-org">
+      <div class="portal-org-badge" id="appsOrgBadge">•</div>
+      <div>
+        <strong id="appsOrgName">Workspace</strong>
+        <small id="appsCredits">Loading…</small>
+      </div>
+    </div>
+    <nav class="portal-nav apps-nav" aria-label="Workspace apps">
+      <a href="/apps" class="{% if active == 'hub' %}active{% endif %}"><svg class="icon"><use href="#i-home"/></svg>All apps</a>
+      {% set icons = {'inbox':'i-chat','scheduling':'i-cal','projects':'i-kanban','docs':'i-doc','images':'i-image','voice':'i-wave','dictation':'i-voice','seo':'i-chart','recorder':'i-video'} %}
+      {% for t in tools %}
+      <a href="/apps/{{ t.key }}" class="{% if active == t.key %}active{% endif %}" {% if active == t.key %}aria-current="page"{% endif %}><svg class="icon"><use href="#{{ icons[t.key] }}"/></svg>{{ t.name }}</a>
+      {% endfor %}
+    </nav>
+    <div class="portal-side-foot">
+      <a href="/portal" class="btn btn-sm btn-soft btn-block">Client portal</a>
+      <a href="/portal#billing" class="btn btn-sm btn-ghost btn-block">Billing &amp; credits</a>
+    </div>
+  </aside>
+
+  <main class="portal-main apps-main {% block main_class %}{% endblock %}">
+    <div class="portal-mobile-bar">
+      <button class="btn btn-sm btn-ghost" id="portalMenuToggle" aria-expanded="false" aria-controls="portalSide">
+        <svg class="icon"><use href="#i-menu"/></svg> Apps
+      </button>
+      <span class="text-xs text-muted">{% if tool %}{{ tool.name }}{% else %}All apps{% endif %}</span>
+    </div>
+    {% block app %}{% endblock %}
+  </main>
+</div>
+
+<dialog class="app-dialog" id="appDialog">
+  <form method="dialog" class="app-dialog-inner" id="appDialogForm" novalidate>
+    <div class="app-dialog-head"><h3 id="appDialogTitle">Dialog</h3><button type="button" class="icon-btn" data-dialog-close aria-label="Close">✕</button></div>
+    <div class="app-dialog-body" id="appDialogBody"></div>
+    <div class="app-dialog-foot" id="appDialogFoot"></div>
+  </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="/js/apps/core.js"></script>
+{% block app_scripts %}{% endblock %}
+{% endblock %}

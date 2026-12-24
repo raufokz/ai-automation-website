@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}How it works — AI Automation Services{% endblock %}
+{% block description %}The four-stage delivery loop: audit, build, launch and maintain. What happens, what you receive, and how risk is handled.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="kicker" data-reveal>The delivery loop</span>
+    <h1 class="display max-80" data-reveal data-delay="1">From a ranked opportunity list to a monitored system.</h1>
+    <p class="lead" data-reveal data-delay="2">No mystery phases. Each stage has a defined input, output and decision point. You can stop after any stage and keep what was produced.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="overlap-panel" data-reveal>
+      <div class="stat-strip">
+        <div class="stat-cell"><strong>45 min</strong><span>structured audit interview</span></div>
+        <div class="stat-cell"><strong>5–8</strong><span>ranked automation candidates</span></div>
+        <div class="stat-cell"><strong>~14 days</strong><span>target pilot build</span></div>
+        <div class="stat-cell"><strong>30 days</strong><span>post-launch support on Starter</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="steps">
+      <div class="step" data-reveal>
+        <div class="step-num">01</div>
+        <div>
+          <h3>Audit &amp; prioritise</h3>
+          <p>We interview the people doing the work, inspect sample inputs and outputs, and map where time leaks. Each candidate is scored on hours saved, implementation complexity, data readiness and risk.</p>
+          <div class="step-meta"><span class="chip cyan">Input: one operational owner</span><span class="chip">Output: ranked opportunity document</span><span class="chip">Decision: choose a pilot</span></div>
+        </div>
+      </div>
+      <div class="step" data-reveal>
+        <div class="step-num">02</div>
+        <div>
+          <h3>Scope &amp; design</h3>
+          <p>We write the build plan: systems touched, data contracts, the happy path, edge cases, failure handling and the success metric. You approve the scope and price before any build starts.</p>
+          <div class="step-meta"><span class="chip cyan">Input: approved pilot</span><span class="chip">Output: scoped build + acceptance criteria</span><span class="chip">Decision: sign off scope</span></div>
+        </div>
+      </div>
+      <div class="step" data-reveal>
+        <div class="step-num">03</div>
+        <div>
+          <h3>Build against real data</h3>
+          <p>We implement in your stack with test fixtures, then run parallel to the manual process. AI steps carry a confidence threshold; anything below it goes to a human review queue instead of being sent.</p>
+          <div class="step-meta"><span class="chip cyan">Input: sample + test data</span><span class="chip">Output: staged workflow with run logs</span><span class="chip">Decision: approve launch</span></div>
+        </div>
+      </div>
+      <div class="step" data-reveal>
+        <div class="step-num">04</div>
+        <div>
+          <h3>Launch with guardrails</h3>
+          <p>Go live with monitoring, retries, error alerts and a documented rollback. Every run records its steps and outputs so failures are diagnosable rather than mysterious.</p>
+          <div class="step-meta"><span class="chip cyan">Input: approved build</span><span class="chip">Output: live monitored automation</span><span class="chip">Decision: accept handover</span></div>
+        </div>
+      </div>
+      <div class="step" data-reveal>
+        <div class="step-num">05</div>
+        <div>
+          <h3>Measure, tune &amp; maintain</h3>
+          <p>Against the pre-agreed baseline we review performance, tune prompts and rules, and document changes. You see the same ledger, run history and audit trail as we do.</p>
+          <div class="step-meta"><span class="chip cyan">Input: live runs</span><span class="chip">Output: monthly tuning + report</span><span class="chip">Decision: expand or stop</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="split">
+      <div data-reveal="left">
+        <span class="kicker">Guardrails</span>
+        <h2 class="display">Where AI is not allowed to decide alone.</h2>
+        <p class="lead">Automation is only useful if you can trust it. We design around explicit failure modes rather than pretending they do not exist.</p>
+      </div>
+      <div class="grid grid-2" data-reveal="right">
+        <div class="card"><h3 style="font-size:1rem">Confidence threshold</h3><p class="text-sm">Low-confidence classification or generation is escalated, not auto-sent. The threshold is a setting, not a promise.</p></div>
+        <div class="card"><h3 style="font-size:1rem">Irreversible actions</h3><p class="text-sm">Payments, deletions and outbound commitments require human approval nodes.</p></div>
+        <div class="card"><h3 style="font-size:1rem">Provider outages</h3><p class="text-sm">Failed calls are retried with backoff and surfaced. The system does not report success it cannot verify.</p></div>
+        <div class="card"><h3 style="font-size:1rem">Data boundaries</h3><p class="text-sm">Credentials are encrypted, uploads are access-controlled, and webhook payloads are signature-verified.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="center max-70 mx-auto" data-reveal>
+      <span class="kicker" style="justify-content:center">What you receive</span>
+      <h2 class="display">Deliverables, not slide decks.</h2>
+    </div>
+    <div class="grid grid-3 mt-5">
+      <div class="card" data-reveal><div class="card-icon"><svg class="icon"><use href="#i-doc"/></svg></div><h3 style="font-size:1.05rem">Opportunity document</h3><p class="text-sm">Ranked candidates with estimated hours saved, complexity, dependencies and payback assumptions — yours to keep.</p></div>
+      <div class="card" data-reveal data-delay="1"><div class="card-icon"><svg class="icon"><use href="#i-flow"/></svg></div><h3 style="font-size:1.05rem">Working automation</h3><p class="text-sm">The implemented workflow, environment configuration and integration credentials managed through the platform.</p></div>
+      <div class="card" data-reveal data-delay="2"><div class="card-icon"><svg class="icon"><use href="#i-shield"/></svg></div><h3 style="font-size:1.05rem">Runbook &amp; handover</h3><p class="text-sm">What runs, what can fail, how to pause it, how to escalate, and how to read the run history.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="cta-band" data-reveal="scale">
+      <h2>Start at stage one.</h2>
+      <p>The audit is free and produces something useful even if you never engage us. Bring one messy process.</p>
+      <div class="btn-row"><a class="btn btn-primary btn-lg" href="/book">Book the free audit <svg class="icon"><use href="#i-arrow"/></svg></a><a class="btn btn-ghost btn-lg" href="/faq">Read the FAQ</a></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

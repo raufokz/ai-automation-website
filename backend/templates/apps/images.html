@@ -1,0 +1,77 @@
+{% extends "apps/base.html" %}
+{% block main_class %}wide{% endblock %}
+{% block app %}
+<div class="portal-head">
+  <div>
+    <span class="kicker">Image studio</span>
+    <h1>Images</h1>
+    <p class="text-muted" style="margin:0">Generate images on your own ComfyUI server (any checkpoint or custom workflow) or an OpenAI-compatible image API.</p>
+  </div>
+</div>
+<div class="tabs" data-tabs="img">
+  <button data-tab="create" class="active">Create</button>
+  <button data-tab="workflows">Workflows</button>
+</div>
+
+<section data-panel="create">
+  <div id="imgSetup"></div>
+  <div class="img-layout">
+    <form class="panel img-form" id="genForm" autocomplete="off">
+      <div class="panel-body">
+        <div class="field"><label>Engine</label>
+          <div class="seg" id="provSeg" style="width:100%"><button type="button" data-p="comfyui" class="active" style="flex:1">ComfyUI</button><button type="button" data-p="openai" style="flex:1">OpenAI</button></div>
+        </div>
+        <div class="field"><label for="gPrompt">Prompt</label><textarea id="gPrompt" maxlength="4000" required placeholder="A cosy reading nook by a rainy window, warm lamp light, 35mm photo"></textarea></div>
+        <div class="field comfy-only"><label for="gNeg">Negative prompt</label><textarea id="gNeg" class="sm" maxlength="4000" placeholder="blurry, low quality, watermark, text"></textarea></div>
+        <div class="field comfy-only"><label for="gWorkflow">Workflow</label><select id="gWorkflow"><option value="">Default text-to-image</option></select></div>
+        <div class="field comfy-only" id="ckptField"><label for="gCkpt">Checkpoint</label><select id="gCkpt"></select></div>
+        <div class="field openai-only" hidden><label for="gModel">Model</label><input id="gModel" value="gpt-image-1" maxlength="60" /></div>
+        <div class="field-grid">
+          <div class="field half"><label for="gSize">Size</label><select id="gSize"></select></div>
+          <div class="field half"><label for="gBatch">Images</label><select id="gBatch"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+        </div>
+        <details class="comfy-only" id="advanced">
+          <summary class="text-sm" style="cursor:pointer;margin-bottom:10px">Advanced settings</summary>
+          <div class="slider-row" style="grid-template-columns:70px 1fr 40px"><label for="gSteps">Steps</label><input type="range" id="gSteps" min="1" max="80" value="20" /><b id="gStepsV" class="right">20</b></div>
+          <div class="slider-row" style="grid-template-columns:70px 1fr 40px"><label for="gCfg">CFG</label><input type="range" id="gCfg" min="1" max="20" step="0.5" value="7" /><b id="gCfgV" class="right">7</b></div>
+          <div class="field-grid">
+            <div class="field half"><label for="gSampler">Sampler</label><select id="gSampler"></select></div>
+            <div class="field half"><label for="gSched">Scheduler</label><select id="gSched"></select></div>
+          </div>
+          <div class="field"><label for="gSeed">Seed</label><div class="row" style="gap:6px"><input id="gSeed" type="number" value="-1" min="-1" /><button type="button" class="icon-btn" id="seedRandom" title="Random seed (-1)">🎲</button></div>
+            <div class="hint">-1 picks a new random seed each time. Reuse a seed to get a consistent result.</div></div>
+        </details>
+        <button class="btn btn-primary btn-block mt-2" type="submit" id="genBtn">Generate</button>
+        <p class="text-xs text-muted center mt-2" id="costNote"></p>
+      </div>
+    </form>
+    <div>
+      <div class="toolbar">
+        <div class="search"><svg class="icon"><use href="#i-search"/></svg><input id="gSearch" placeholder="Search prompts" /></div>
+        <div class="seg" id="galSeg"><button data-f="all" class="active">All</button><button data-f="fav">★ Favorites</button></div>
+        <span class="grow"></span><span class="text-sm text-muted" id="galCount"></span>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </div>
+  </div>
+</section>
+
+<section data-panel="workflows" hidden>
+  <div class="grid grid-2" style="grid-template-columns:320px 1fr;align-items:flex-start">
+    <div class="panel">
+      <div class="panel-head"><h3>Workflows</h3><button class="btn btn-xs btn-primary" id="wfUpload">+ Import</button></div>
+      <div class="panel-body flush" id="wfList"></div>
+      <div class="panel-body text-xs text-muted" style="border-top:1px solid var(--line)">
+        In ComfyUI enable dev mode, build a graph, then use <b>Save (API format)</b>. Put placeholders such as <span class="mono" id="phList"></span> inside node inputs; the form values replace them on each run.
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3 id="wfTitle">Graph</h3><span class="text-sm text-muted" id="wfMeta"></span></div>
+      <div class="panel-body"><div class="node-graph" id="wfGraph"></div>
+        <details class="mt-2"><summary class="text-sm" style="cursor:pointer">API JSON</summary><pre class="mono text-xs" id="wfJson" style="max-height:340px;overflow:auto;white-space:pre-wrap"></pre></details>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block app_scripts %}<script src="/js/apps/images.js"></script>{% endblock %}

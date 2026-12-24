@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Book time with {{ prof.display_name }}{% endblock %}
+{% block description %}Pick a time that works for you to meet {{ prof.display_name }}.{% endblock %}
+{% block head %}<link rel="stylesheet" href="/css/apps.css" />{% endblock %}
+{% block content %}
+<div class="meet-wrap" style="max-width:720px">
+  <div class="center mb-3">
+    <span class="avatar" style="width:64px;height:64px;font-size:1.3rem;margin:0 auto 12px;background:{{ prof.brand_color }}">{{ prof.display_name[:1]|upper }}</span>
+    <h1 style="margin:0 0 6px">{{ prof.display_name }}</h1>
+    {% if prof.bio %}<p class="text-muted" style="white-space:pre-wrap">{{ prof.bio }}</p>{% endif %}
+  </div>
+  <div class="meet-events">
+    {% for ev in events %}
+    <a class="meet-event" href="/meet/{{ prof.slug }}/{{ ev.slug }}" style="border-left:4px solid {{ ev.color }}">
+      <div><strong>{{ ev.title }}</strong>{% if ev.description %}<div class="text-sm text-muted">{{ ev.description[:140] }}</div>{% endif %}</div>
+      <span class="tag nowrap">{{ ev.duration }} min</span>
+    </a>
+    {% else %}
+    <div class="empty-state"><h3>No public event types</h3><p>{{ prof.display_name }} has not published any booking options yet.</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Solutions by team — AI Automation Services{% endblock %}
+{% block description %}Automation use cases for sales, support, operations, finance and marketing — mapped to real services and workflow templates.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="kicker" data-reveal>Solutions</span>
+    <h1 class="display max-80" data-reveal data-delay="1">Start from the team that is drowning, not the technology.</h1>
+    <p class="lead" data-reveal data-delay="2">Each solution below maps a real operational bottleneck to a concrete build and the workflow pattern behind it. No industry theatre.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="grid grid-2">
+      <div class="card glass" data-reveal>
+        <span class="chip cyan">Sales</span>
+        <h3 class="mt-2">Inbound leads answered and qualified in minutes</h3>
+        <p>A form, ad or WhatsApp message triggers qualification, CRM creation and an owner notification. Low-confidence qualification goes to a human.</p>
+        <ul style="font-size:0.88rem">
+          <li>Lead capture from forms, chat and WhatsApp</li>
+          <li>AI qualification with a confidence gate</li>
+          <li>CRM record + owner assignment</li>
+          <li>Follow-up drafts, never auto-sent below threshold</li>
+        </ul>
+        <div class="tag-list"><span class="chip">Lead form → AI qualification</span><span class="chip">WhatsApp agent</span></div>
+      </div>
+      <div class="card glass" data-reveal data-delay="1">
+        <span class="chip violet">Support</span>
+        <h3 class="mt-2">Answers grounded in your own documentation</h3>
+        <p>Upload policies, SOPs and product docs. The assistant retrieves relevant chunks and answers with sources; unknown questions route to a human.</p>
+        <ul style="font-size:0.88rem">
+          <li>Knowledge base with chunked retrieval</li>
+          <li>Source citations on every answer</li>
+          <li>Credit-based usage ledger</li>
+          <li>Escalation to a support ticket</li>
+        </ul>
+        <div class="tag-list"><span class="chip">Document upload → knowledge</span><span class="chip">Support agent</span></div>
+      </div>
+      <div class="card glass" data-reveal>
+        <span class="chip lime">Operations</span>
+        <h3 class="mt-2">Intake routed to the right queue, with an audit trail</h3>
+        <p>Validate incoming payloads, branch on priority, notify the right channel and log every step so exceptions are traceable.</p>
+        <ul style="font-size:0.88rem">
+          <li>Signed webhook intake</li>
+          <li>Conditional routing and enrichment</li>
+          <li>Slack / email notifications</li>
+          <li>Run history with step-level output</li>
+        </ul>
+        <div class="tag-list"><span class="chip">Webhook → validation → routing</span><span class="chip">Workflow engine</span></div>
+      </div>
+      <div class="card glass" data-reveal data-delay="1">
+        <span class="chip amber">Finance</span>
+        <h3 class="mt-2">Documents converted to structured data, then approved</h3>
+        <p>Invoices, contracts and intake forms are parsed, extracted and paused for human approval before anything is written downstream.</p>
+        <ul style="font-size:0.88rem">
+          <li>PDF / DOCX / text extraction</li>
+          <li>LLM structured output with confidence</li>
+          <li>Human approval node</li>
+          <li>CSV export of extracted fields</li>
+        </ul>
+        <div class="tag-list"><span class="chip">Document extraction</span><span class="chip">Approval workflow</span></div>
+      </div>
+      <div class="card glass" data-reveal>
+        <span class="chip cyan">Marketing</span>
+        <h3 class="mt-2">One long-form asset, repurposed into scheduled drafts</h3>
+        <p>Turn a webinar or podcast into clips, posts, newsletters and blog drafts. Everything lands as a draft for review, not a published promise.</p>
+        <ul style="font-size:0.88rem">
+          <li>Source transcription and segmentation</li>
+          <li>Channel-specific draft generation</li>
+          <li>Human review before scheduling</li>
+          <li>Reusable prompt library</li>
+        </ul>
+        <div class="tag-list"><span class="chip">Content repurposing</span><span class="chip">Human review</span></div>
+      </div>
+      <div class="card glass" data-reveal data-delay="1">
+        <span class="chip violet">Leadership</span>
+        <h3 class="mt-2">A weekly summary you can actually verify</h3>
+        <p>Scheduled workflows summarise pipeline or support volume from live data, then email the team. Numbers come from the database, not a model's imagination.</p>
+        <ul style="font-size:0.88rem">
+          <li>Scheduled triggers</li>
+          <li>Database-grounded summaries</li>
+          <li>Delivery status recorded</li>
+          <li>Run history for every report</li>
+        </ul>
+        <div class="tag-list"><span class="chip">Scheduled CRM summary</span><span class="chip">Reporting</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="center max-70 mx-auto" data-reveal>
+      <span class="kicker" style="justify-content:center">Where to start</span>
+      <h2 class="display">Pick the bottleneck with the cleanest data.</h2>
+      <p class="lead">The best first automation is high-frequency, rule-heavy and measurable. The audit scores candidates on exactly those criteria.</p>
+      <div class="btn-row mt-3" style="justify-content:center">
+        <a class="btn btn-primary btn-lg" href="/book">Book a free audit</a>
+        <a class="btn btn-ghost btn-lg" href="/workflow-templates">Browse templates</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

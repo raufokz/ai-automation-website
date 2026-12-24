@@ -1,0 +1,10 @@
+# This project is run by Flask (port 8000) and Next.js (port 3000), never by Apache.
+# Because it sits inside XAMPP's htdocs, block Apache from serving any of it:
+# otherwise data.db, .secret_key and .env files can be downloaded directly.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

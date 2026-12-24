@@ -1,0 +1,11 @@
+{
+  "name": "WhatsApp qualification DAG",
+  "match": "whatsapp inbound qualification",
+  "description": "Pre-approved DAG for WhatsApp-first inbound. Confidence-gated send steps still route to human review.",
+  "steps": [
+    { "skill": "capture_lead", "payload": {} },
+    { "skill": "qualify_lead", "payload": {} },
+    { "skill": "draft_reply", "payload": {} },
+    { "skill": "tag_contact", "payload": { "tags": ["whatsapp", "inbound"] } }
+  ]
+}

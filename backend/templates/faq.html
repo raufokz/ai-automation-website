@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}FAQ — AI Automation Services{% endblock %}
+{% block description %}Answers on scope, timelines, security, AI confidence, billing, credits and support.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="center max-70 mx-auto">
+      <span class="kicker" style="justify-content:center" data-reveal>FAQ</span>
+      <h1 class="display" data-reveal data-delay="1">Straight answers.</h1>
+      <p class="lead" data-reveal data-delay="2">If something is not covered here, ask directly. We will add the answer rather than improvise one on a call.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="faq-search" data-reveal>
+      <svg class="icon"><use href="#i-doc"/></svg>
+      <input type="search" id="faqSearch" placeholder="Search questions and answers…" aria-label="Search FAQ" />
+    </div>
+    <div class="faq-list" id="faqList">
+      {% for faq in faqs %}
+      <details class="faq-item" data-faq data-text="{{ faq.question|lower }} {{ faq.answer|lower }}" data-reveal>
+        <summary>{{ faq.question }}</summary>
+        <div class="faq-answer">{{ faq.answer }}</div>
+      </details>
+      {% endfor %}
+    </div>
+    <p class="faq-empty" id="faqEmpty">No answers match that search. Try a different phrase, or ask us directly.</p>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="grid grid-2">
+      <div class="card" data-reveal>
+        <div class="card-icon"><svg class="icon"><use href="#i-spark"/></svg></div>
+        <h3>How does the confidence gate work?</h3>
+        <p class="text-sm">Every AI response carries a confidence value from the model or the retrieval step. If it falls below the configured threshold, the output is routed to human review instead of being delivered automatically. The threshold is a workspace setting, so you can tune it as you build trust.</p>
+      </div>
+      <div class="card" data-reveal data-delay="1">
+        <div class="card-icon"><svg class="icon"><use href="#i-layers"/></svg></div>
+        <h3>What happens if a provider key is missing?</h3>
+        <p class="text-sm">The API returns a clear <span class="mono text-xs">setup_required</span> response listing the missing credentials. It never fabricates a successful AI reply, payment or delivery. The admin integration screen shows the same state.</p>
+      </div>
+      <div class="card" data-reveal>
+        <div class="card-icon"><svg class="icon"><use href="#i-clock"/></svg></div>
+        <h3>Can we cancel or export our data?</h3>
+        <p class="text-sm">Yes. Workspace owners can export project files, document extractions and usage history through the portal and admin views. Cancellation and data-deletion requests are handled by the team using the audited admin tools.</p>
+      </div>
+      <div class="card" data-reveal data-delay="1">
+        <div class="card-icon"><svg class="icon"><use href="#i-shield"/></svg></div>
+        <h3>Do you train models on our data?</h3>
+        <p class="text-sm">No. We call providers through their APIs using zero-retention settings where available. Your documents and messages are stored in your workspace database for retrieval and are not used to train public models by us.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="center max-70 mx-auto" data-reveal>
+      <h2 class="display">Still deciding?</h2>
+      <p class="lead">A 45-minute audit is usually faster than another internal debate. You leave with a ranked list either way.</p>
+      <div class="btn-row mt-3" style="justify-content:center">
+        <a class="btn btn-primary" href="/book">Book the free audit</a>
+        <a class="btn btn-ghost" href="/contact">Ask a specific question</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const input = document.getElementById('faqSearch');
+  const items = document.querySelectorAll('[data-faq]');
+  const empty = document.getElementById('faqEmpty');
+  if (!input) return;
+  input.addEventListener('input', () => {
+    const term = input.value.trim().toLowerCase();
+    let shown = 0;
+    items.forEach((item) => {
+      const ok = !term || item.dataset.text.includes(term);
+      item.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    empty.style.display = shown ? 'none' : 'block';
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,23 @@
+# Secrets and local state — never commit these
+.env
+.secret_key
+data.db
+data.db-journal
+data.db-wal
+data.db-shm
+.env.*
+!.env.example
+
+# Files people uploaded through the running site
+uploads/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,75 @@
+{% extends "apps/base.html" %}
+{% block main_class %}wide{% endblock %}
+{% block app %}
+<div class="portal-head">
+  <div>
+    <span class="kicker">Voice to text</span>
+    <h1>Dictation</h1>
+    <p class="text-muted" style="margin:0">Speak instead of typing. Use instant in-browser recognition or Whisper for higher accuracy, then let AI turn it into an email, notes or clean prose.</p>
+  </div>
+  <div class="metric-grid" style="grid-template-columns:repeat(3,auto);margin:0;gap:10px" id="dictStats"></div>
+</div>
+<div id="dictSetup"></div>
+
+<div class="voice-layout" style="grid-template-columns:1fr 320px">
+  <div>
+    <div class="panel">
+      <div class="panel-body">
+        <div class="row" style="flex-wrap:wrap;gap:10px">
+          <div class="seg" id="modeSeg"><button data-m="live" class="active" title="Uses the speech recognition built into your browser (Chrome / Edge). Free and instant.">⚡ Live (browser)</button><button data-m="whisper" title="Records audio and transcribes it with Whisper on your server or OpenAI.">🎯 Whisper (accurate)</button></div>
+          <select id="langSel" class="sm" style="width:auto"></select>
+          <span class="grow"></span>
+          <span class="text-xs text-muted">Shortcut: <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">Space</span></span>
+        </div>
+        <div class="mic-stage">
+          <button class="mic-btn" id="micBtn" aria-label="Start dictation"><svg class="icon"><use href="#i-voice"/></svg></button>
+          <canvas class="meter" id="meter" width="520" height="92"></canvas>
+          <div class="text-sm text-muted" id="micStatus">Press the mic and start speaking.</div>
+        </div>
+        <div class="live-text panel" id="liveText" contenteditable="true" spellcheck="true" data-ph="Your words appear here. You can edit them before saving." style="padding:14px 16px;outline:none"></div>
+        <div class="row mt-2" style="flex-wrap:wrap;gap:8px">
+          <button class="btn btn-sm btn-ghost" id="copyBtn">Copy</button>
+          <button class="btn btn-sm btn-ghost" id="clearBtn">Clear</button>
+          <label class="btn btn-sm btn-ghost" style="cursor:pointer">Upload audio<input type="file" id="uploadAudio" accept="audio/*,video/mp4,.webm,.m4a,.mp3,.wav,.ogg,.flac" hidden /></label>
+          <span class="grow"></span>
+          <select id="cleanMode" class="sm" style="width:auto">
+            <option value="clean">Clean up</option><option value="email">→ Email</option><option value="notes">→ Meeting notes</option><option value="bullets">→ Bullet points</option><option value="formal">→ Formal tone</option><option value="translate">→ Translate to English</option><option value="custom">Custom instruction…</option>
+          </select>
+          <button class="btn btn-sm btn-soft" id="cleanBtn">✨ Apply</button>
+          <button class="btn btn-sm btn-primary" id="saveBtn">Save</button>
+        </div>
+        <div class="row mt-2" style="flex-wrap:wrap;gap:16px">
+          <label class="check-row"><input type="checkbox" id="optCopy" /> <span>Copy automatically when I stop</span></label>
+          <label class="check-row"><input type="checkbox" id="optKeep" checked /> <span>Keep audio (Whisper mode)</span></label>
+          <label class="check-row"><input type="checkbox" id="optAutoSave" checked /> <span>Save to history when I stop</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel mt-3">
+      <div class="panel-head"><h3>History</h3><div class="toolbar" style="margin:0"><div class="search"><svg class="icon"><use href="#i-search"/></svg><input id="trSearch" placeholder="Search transcripts" /></div></div></div>
+      <div class="panel-body flush" id="trList"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <div class="panel-head"><h3>Dictionary</h3></div>
+      <div class="panel-body">
+        <p class="text-sm text-muted" style="margin-top:0">Names, brands and jargon you use often. Whisper and the AI clean-up keep these spellings.</p>
+        <form class="row" id="dictForm" style="gap:6px"><input id="dictWord" class="sm" maxlength="400" placeholder="e.g. Kubernetes, Priya, AutomateX" /><button class="btn btn-sm btn-soft" type="submit">Add</button></form>
+        <div class="row mt-2" style="flex-wrap:wrap;gap:6px" id="dictList"></div>
+      </div>
+    </div>
+    <div class="panel mt-3">
+      <div class="panel-head"><h3>How it works</h3></div>
+      <div class="panel-body text-sm text-muted">
+        <p style="margin-top:0"><b>Live</b> streams text as you talk using your browser's speech engine. Nothing is uploaded until you save.</p>
+        <p><b>Whisper</b> records audio, then transcribes it with the speech-to-text server configured by your admin (OpenAI Whisper, or a local faster-whisper / whisper.cpp server). It costs 1 credit per started minute.</p>
+        <p style="margin-bottom:0" id="sttInfo"></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block app_scripts %}<script src="/js/apps/dictation.js"></script>{% endblock %}

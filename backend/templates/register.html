@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Create your workspace — AI Automation Services{% endblock %}
+{% block description %}Create a free workspace: request work, track projects, test AI agents and see every credit you spend.{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <aside class="auth-aside">
+    <div>
+      <a class="brand" href="/"><img src="/images/logo.png" alt="" width="34" height="34" /><span>AI Automation <em>Services</em></span></a>
+      <p class="auth-quote mt-4">Start a workspace, request a build, and watch it move — <em>without a sales chase.</em></p>
+      <div class="auth-points">
+        <div><svg class="icon"><use href="#i-check"/></svg><span>Free workspace with 250 trial credits</span></div>
+        <div><svg class="icon"><use href="#i-check"/></svg><span>Submit service requests and accept quotes</span></div>
+        <div><svg class="icon"><use href="#i-check"/></svg><span>Approve milestones and download deliverables</span></div>
+        <div><svg class="icon"><use href="#i-check"/></svg><span>Test knowledge-grounded agents with your own docs</span></div>
+      </div>
+    </div>
+    <p class="text-xs text-muted">No card required for the trial. Paid AI usage is metered from credits and only debited after a provider confirms a call.</p>
+  </aside>
+
+  <div class="auth-main">
+    <div class="auth-card">
+      <div class="form-status" id="registerStatus" role="status" aria-live="polite"></div>
+      <h1>Create your workspace</h1>
+      <p class="lead">One account, one isolated workspace. You can invite your team after sign-up.</p>
+
+      <form id="registerForm" novalidate>
+        <div class="field">
+          <label for="rName">Your name</label>
+          <input id="rName" name="name" autocomplete="name" required maxlength="120" placeholder="Alex Morgan" />
+        </div>
+        <div class="field">
+          <label for="rEmail">Work email</label>
+          <input id="rEmail" name="email" type="email" autocomplete="email" required maxlength="160" placeholder="alex@company.com" />
+        </div>
+        <div class="field">
+          <label for="rCompany">Company <span class="text-xs text-muted">(optional)</span></label>
+          <input id="rCompany" name="company" autocomplete="organization" maxlength="160" placeholder="Company name" />
+        </div>
+        <div class="field">
+          <label for="rPassword">Password</label>
+          <input id="rPassword" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters" />
+          <div class="hint">Use at least 8 characters. Stored as a salted hash, never plain text.</div>
+        </div>
+        <div class="field">
+          <label for="rConfirm">Confirm password</label>
+          <input id="rConfirm" name="confirm" type="password" autocomplete="new-password" required minlength="8" placeholder="Repeat the password" />
+        </div>
+        <label class="check-row mb-3">
+          <input type="checkbox" id="rTerms" required />
+          <span>I agree to the <a href="/terms">terms of service</a> and <a href="/privacy">privacy policy</a>.</span>
+        </label>
+        <button class="btn btn-primary btn-block" type="submit" id="registerSubmit">Create workspace <svg class="icon"><use href="#i-arrow"/></svg></button>
+      </form>
+
+      <p class="form-note mt-2">Email verification is sent when email delivery is configured. Until then the verification link is queued, not delivered — the banner will say so.</p>
+      <p class="auth-alt">Already have an account? <a href="/login">Sign in</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const form = document.getElementById('registerForm');
+  const status = document.getElementById('registerStatus');
+  const submit = document.getElementById('registerSubmit');
+  function show(kind, message) {
+    status.className = 'form-status show ' + kind;
+    status.textContent = message;
+  }
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    if (form.password.value !== form.confirm.value) {
+      show('err', 'The two passwords do not match.');
+      return;
+    }
+    submit.disabled = true;
+    submit.classList.add('is-loading');
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          name: form.name.value.trim(),
+          email: form.email.value.trim(),
+          company: form.company.value.trim(),
+          password: form.password.value,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        show('err', data.error || 'We could not create the account.');
+        return;
+      }
+      show('ok', 'Workspace created. Taking you to your portal…');
+      setTimeout(() => { location.href = '/portal'; }, 600);
+    } catch (err) {
+      show('err', 'Network error. Please try again.');
+    } finally {
+      submit.disabled = false;
+      submit.classList.remove('is-loading');
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title or 'Untitled' }} · {{ org_name }}{% endblock %}
+{% block description %}{{ page.title or 'Shared page' }} — shared from {{ org_name }}.{% endblock %}
+{% block head %}<link rel="stylesheet" href="/css/apps.css" /><meta name="robots" content="noindex" />{% endblock %}
+{% block content %}
+<div class="share-wrap" style="max-width:880px">
+  <div class="text-sm text-muted mb-2">Shared by {{ org_name }} · read-only</div>
+  <div style="font-size:2.6rem;line-height:1">{{ page.icon or '📄' }}</div>
+  <h1 style="margin:10px 0 18px">{{ page.title or 'Untitled' }}</h1>
+  {% if table %}
+    <div class="db-wrap">
+      <table class="db">
+        <thead><tr>{% for f in table.fields %}<th style="cursor:default;min-width:{{ f.width or 160 }}px">{{ f.name }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in table.rows %}
+          <tr>{% for cell in row %}<td style="padding:9px 10px">
+            {% if cell.select %}<span style="color:{{ cell.select.color }};font-weight:600">◉ {{ cell.select.name }}</span>
+            {% elif cell.text and (cell.text.startswith('http://') or cell.text.startswith('https://')) %}<a href="{{ cell.text }}" target="_blank" rel="noopener nofollow">{{ cell.text }}</a>
+            {% else %}{{ cell.text }}{% endif %}
+          </td>{% endfor %}</tr>
+          {% else %}
+          <tr><td colspan="{{ table.fields|length }}" style="padding:14px" class="text-muted">No rows yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <article class="doc-render">{{ body_html|safe }}</article>
+  {% endif %}
+  <p class="text-xs text-muted mt-3" style="border-top:1px solid var(--line);padding-top:14px">Last updated {{ (page.updated_at or '')[:10] }}</p>
+</div>
+{% endblock %}

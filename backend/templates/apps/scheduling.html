@@ -1,0 +1,73 @@
+{% extends "apps/base.html" %}
+{% block app %}
+<div class="portal-head">
+  <div>
+    <span class="kicker">Scheduling</span>
+    <h1>Booking pages</h1>
+    <p class="text-muted" style="margin:0">Share your link, let people pick a free slot in their own timezone, and never double-book.</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-ghost btn-sm" id="profileLink" target="_blank" rel="noopener"><svg class="icon no-move"><use href="#i-link"/></svg> My public page</a>
+    <button class="btn btn-primary btn-sm" id="newEventBtn"><svg class="icon no-move"><use href="#i-plus"/></svg> New event type</button>
+  </div>
+</div>
+<div id="smtpNote"></div>
+<div class="tabs" data-tabs="sched">
+  <button data-tab="events" class="active">Event types</button>
+  <button data-tab="bookings">Bookings</button>
+  <button data-tab="availability">Availability</button>
+  <button data-tab="profile">Profile</button>
+</div>
+
+<section data-panel="events"><div class="panel"><div class="panel-body flush" id="eventsList"></div></div></section>
+
+<section data-panel="bookings" hidden>
+  <div class="toolbar"><div class="seg" id="bookingSeg">
+    <button data-s="upcoming" class="active">Upcoming</button><button data-s="pending">Unconfirmed</button>
+    <button data-s="past">Past</button><button data-s="cancelled">Cancelled</button></div></div>
+  <div class="panel"><div class="panel-body flush" id="bookingsList"></div></div>
+</section>
+
+<section data-panel="availability" hidden>
+  <div class="toolbar">
+    <select id="schedSelect" style="min-width:220px"></select>
+    <button class="btn btn-sm btn-ghost" id="newSchedBtn">New schedule</button>
+    <span class="grow"></span>
+    <button class="btn btn-sm btn-ghost" id="delSchedBtn">Delete</button>
+    <button class="btn btn-sm btn-primary" id="saveSchedBtn">Save availability</button>
+  </div>
+  <div class="grid grid-2" style="align-items:flex-start">
+    <div class="panel">
+      <div class="panel-head"><h3>Weekly hours</h3></div>
+      <div class="panel-body">
+        <div class="field-row mb-3">
+          <div class="field" style="margin:0"><label for="schedName">Name</label><input id="schedName" maxlength="80" /></div>
+          <div class="field" style="margin:0"><label for="schedTz">Timezone</label><select id="schedTz"></select></div>
+        </div>
+        <label class="check-row mb-3"><input type="checkbox" id="schedDefault" /> <span>Default schedule for new event types</span></label>
+        <div id="weekEditor"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Date overrides</h3><button class="btn btn-xs btn-soft" id="addOverrideBtn">Add override</button></div>
+      <div class="panel-body"><p class="text-sm text-muted" style="margin-top:0">Block a holiday or set special hours for one date.</p><div id="overridesList"></div></div>
+    </div>
+  </div>
+</section>
+
+<section data-panel="profile" hidden>
+  <div class="panel" style="max-width:640px"><div class="panel-body">
+    <form id="profileForm" novalidate>
+      <div class="field"><label for="pfSlug">Your link</label><div class="row"><span class="text-sm text-muted nowrap" id="pfBase"></span><input id="pfSlug" maxlength="40" required /></div></div>
+      <div class="field"><label for="pfName">Display name</label><input id="pfName" maxlength="80" /></div>
+      <div class="field"><label for="pfBio">About (shown on your page)</label><textarea id="pfBio" maxlength="600" class="sm"></textarea></div>
+      <div class="field-row">
+        <div class="field"><label for="pfTz">Your timezone</label><select id="pfTz"></select></div>
+        <div class="field"><label for="pfColor">Brand colour</label><input type="color" id="pfColor" /></div>
+      </div>
+      <button class="btn btn-primary" type="submit" id="pfSave">Save profile</button>
+    </form>
+  </div></div>
+</section>
+{% endblock %}
+{% block app_scripts %}<script src="/js/apps/scheduling.js"></script>{% endblock %}

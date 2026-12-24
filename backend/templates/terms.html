@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Terms of service — AI Automation Services{% endblock %}
+{% block description %}The terms that govern use of the website, client portal and AI automation platform.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="kicker">Legal</span>
+    <h1 class="display max-80">Terms of service</h1>
+    <p class="lead">Last updated: {{ year }}. These terms cover the website, the client portal and the automation platform. They are written in plain language and set out what is and is not promised.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container" style="max-width:820px">
+    <div class="notice mb-4">This is a plain-language template for a self-hosted deployment, not legal advice. Have counsel review it before commercial use.</div>
+
+    <h2>1. Agreement</h2>
+    <p>By creating an account, submitting a request or using the platform, you agree to these terms. If you are agreeing on behalf of a company, you confirm you have authority to bind it. If you do not agree, do not use the service.</p>
+
+    <h2>2. Accounts and workspaces</h2>
+    <p>You are responsible for the accuracy of your account details and for keeping your password secure. Workspace owners are responsible for the members they invite and the roles they assign. Access is isolated per workspace and enforced server-side. You must not attempt to access another workspace's data or probe the service for vulnerabilities without written permission.</p>
+
+    <h2>3. Acceptable use</h2>
+    <p>You may not use the service to:</p>
+    <ul>
+      <li>Send unlawful, deceptive, harassing or unsolicited bulk messages.</li>
+      <li>Upload malware or content you do not have the right to process.</li>
+      <li>Process special-category personal data without a lawful basis and appropriate safeguards.</li>
+      <li>Circumvent rate limits, authentication, credit metering or workspace isolation.</li>
+      <li>Use AI output to make automated decisions about people with legal or similarly significant effects without human review.</li>
+    </ul>
+
+    <h2>4. AI output is probabilistic</h2>
+    <p>AI features generate output that can be wrong, incomplete or outdated. Output is confidence-gated where configured, but the gate is a threshold, not a guarantee. You are responsible for reviewing AI output before relying on it or sending it to a third party. We do not warrant that any generated content is accurate or fit for a particular purpose.</p>
+
+    <h2>5. Third-party services and credentials</h2>
+    <p>Some features require third-party providers such as a model API, email service, Stripe or Google. Your use of those services is governed by their terms and pricing. You are responsible for supplying valid credentials and for the costs they incur. We report an integration as connected only after a live connection test succeeds. A stored credential is not proof of connectivity.</p>
+
+    <h2>6. Credits and billing</h2>
+    <p>AI usage is metered in credits. Credits are debited after a provider call is confirmed, and the ledger records the debit. Trial credits are promotional and may be adjusted or withdrawn. Paid subscriptions renew until cancelled. Where Stripe is configured, payment processing is handled by Stripe and subject to its terms. Prices shown are starting scopes; a written quotation governs a specific engagement. Refunds are handled case by case unless required by law.</p>
+
+    <h2>7. Delivery engagements</h2>
+    <p>Professional services are performed under a written scope agreed after an audit. Estimates of timeline, effort or savings are estimates, not guarantees. Unless a separate agreement says otherwise, you own the deliverables we create for you and we retain ownership of our pre-existing tools and platform. You are responsible for providing timely access, accurate information and a decision-maker.</p>
+
+    <h2>8. Availability and support</h2>
+    <p>The service is provided on an “as available” basis. We aim to keep it running but do not promise uninterrupted availability. Support windows depend on the plan you choose. Scheduled maintenance and provider outages may affect features. The platform surfaces failures in run logs rather than reporting success it cannot verify.</p>
+
+    <h2>9. Data and privacy</h2>
+    <p>Our <a href="/privacy">privacy policy</a> explains what we collect and how we handle it. You retain ownership of the data you upload. You grant us a limited licence to process it solely to provide the service. You are responsible for having a lawful basis to upload personal data and for responding to data-subject requests relating to your workspace.</p>
+
+    <h2>10. Limitation of liability</h2>
+    <p>To the maximum extent permitted by law, we are not liable for indirect, incidental, special or consequential damages, or for lost profits, revenue, data or goodwill. Our total liability for a claim relating to the service is limited to the amounts you paid us in the three months before the claim. Nothing in these terms excludes liability that cannot lawfully be excluded.</p>
+
+    <h2>11. Termination</h2>
+    <p>You may stop using the service at any time. We may suspend or terminate access for material breach, non-payment, unlawful use or risk to the service or other users. On termination, your right to use the service ends. Data deletion is handled as described in the privacy policy, subject to legal retention obligations.</p>
+
+    <h2>12. Changes</h2>
+    <p>We may update these terms. Material changes will be notified in the portal or by email. Continued use after the effective date constitutes acceptance. If you do not agree, stop using the service.</p>
+
+    <h2>13. Contact</h2>
+    <p>Questions about these terms: <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a>{% if settings.contact_phone %} · {{ settings.contact_phone }}{% endif %}.</p>
+
+    <div class="divider-line"></div>
+    <p class="text-sm"><a href="/privacy">Privacy policy</a> · <a href="/contact">Contact us</a></p>
+  </div>
+</section>
+{% endblock %}

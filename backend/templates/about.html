@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}About — AI Automation Services{% endblock %}
+{% block description %}An automation agency built around owned systems, human review and verifiable delivery. How we work and what we refuse to fake.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="kicker" data-reveal>About</span>
+    <h1 class="display max-80" data-reveal data-delay="1">We build automation we would be comfortable running ourselves.</h1>
+    <p class="lead" data-reveal data-delay="2">AI Automation Services is a small, delivery-focused team. We design, build and maintain automation systems for operations, sales and support teams — with explicit guardrails and a preference for boring reliability over demo magic.</p>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="overlap-panel" data-reveal>
+      <div class="stat-strip">
+        <div class="stat-cell"><strong>{{ facts.services }}</strong><span>service lines with fixed starting scopes</span></div>
+        <div class="stat-cell"><strong>{{ facts.templates }}</strong><span>inspectable workflow templates</span></div>
+        <div class="stat-cell"><strong>Human review</strong><span>for low-confidence AI output</span></div>
+        <div class="stat-cell"><strong>No fake proof</strong><span>unverified claims stay unpublished</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="split">
+      <div data-reveal="left">
+        <span class="kicker">Principles</span>
+        <h2 class="display">The rules we build by.</h2>
+        <p class="lead">These are constraints, not marketing lines. They decide what we will and will not ship.</p>
+      </div>
+      <div class="grid" data-reveal="right">
+        <div class="card"><h3 style="font-size:1.05rem">1. Outcomes over demos</h3><p class="text-sm">A workflow is finished when it runs reliably against real data and someone owns its failure modes — not when it looks impressive in a screen share.</p></div>
+        <div class="card"><h3 style="font-size:1.05rem">2. Show the uncertainty</h3><p class="text-sm">Confidence scores, review queues and failure states are visible. We do not hide a low-confidence guess behind an authoritative tone.</p></div>
+        <div class="card"><h3 style="font-size:1.05rem">3. No invented numbers</h3><p class="text-sm">ROI, hours saved and client results are published only when they are measured against an agreed baseline and approved for publication.</p></div>
+        <div class="card"><h3 style="font-size:1.05rem">4. You own the system</h3><p class="text-sm">Documentation, runbooks and exportable data are part of delivery. Lock-in is a business model, not an engineering requirement.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="center max-70 mx-auto" data-reveal>
+      <span class="kicker" style="justify-content:center">Capabilities</span>
+      <h2 class="display">What we actually operate.</h2>
+      <p class="lead">The platform behind this site is the same one we use for delivery: agents, workflow runs, approvals, document extraction, integrations and an audit trail.</p>
+    </div>
+    <div class="grid grid-3 mt-5">
+      <div class="card" data-reveal><div class="card-icon"><svg class="icon"><use href="#i-chat"/></svg></div><h3 style="font-size:1rem">AI agents &amp; RAG</h3><p class="text-sm">Knowledge-grounded assistants with source retrieval, domain allowlists and credit-metered provider calls.</p></div>
+      <div class="card" data-reveal data-delay="1"><div class="card-icon"><svg class="icon"><use href="#i-flow"/></svg></div><h3 style="font-size:1rem">Workflow engine</h3><p class="text-sm">Triggers, conditions, HTTP steps, notifications, CRM writes and human approvals with step-level logs.</p></div>
+      <div class="card" data-reveal data-delay="2"><div class="card-icon"><svg class="icon"><use href="#i-doc"/></svg></div><h3 style="font-size:1rem">Document AI</h3><p class="text-sm">Text extraction from PDFs, DOCX and text, structured JSON output, confidence scoring and CSV export.</p></div>
+      <div class="card" data-reveal><div class="card-icon"><svg class="icon"><use href="#i-shield"/></svg></div><h3 style="font-size:1rem">Access control</h3><p class="text-sm">Multi-tenant workspaces, role-based membership, invitation flow and audit logging on sensitive actions.</p></div>
+      <div class="card" data-reveal data-delay="1"><div class="card-icon"><svg class="icon"><use href="#i-layers"/></svg></div><h3 style="font-size:1rem">Integrations</h3><p class="text-sm">Encrypted credentials for AI, email, billing and webhook providers, with a live connection test that must pass before “connected”.</p></div>
+      <div class="card" data-reveal data-delay="2"><div class="card-icon"><svg class="icon"><use href="#i-clock"/></svg></div><h3 style="font-size:1rem">Client portal</h3><p class="text-sm">Requests, quotes, projects, milestones, messages, deliverables, tickets, notifications and billing in one place.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="split">
+      <div data-reveal="left">
+        <span class="kicker">How we start</span>
+        <h2 class="display">One process, one owner, one measurable result.</h2>
+        <p class="lead">We prefer a small pilot over a transformation programme. If the pilot proves value, expansion is a business decision backed by evidence.</p>
+        <a class="link-arrow mt-2" href="/how-it-works">See the delivery loop <svg class="icon"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="card glass" data-reveal="right">
+        <h3>What we will not do</h3>
+        <ul style="font-size:0.9rem">
+          <li>Publish a testimonial or metric we cannot evidence.</li>
+          <li>Report an integration as connected when only a key was stored.</li>
+          <li>Auto-send low-confidence AI output to your customers.</li>
+          <li>Ship an automation with no monitoring or rollback path.</li>
+          <li>Claim a provider is available when credentials are missing.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="cta-band" data-reveal="scale">
+      <h2>Bring us the process nobody wants to own.</h2>
+      <p>That is usually where the leverage is. We will tell you honestly whether it is worth automating yet.</p>
+      <div class="btn-row"><a class="btn btn-primary btn-lg" href="/book">Book a free audit</a><a class="btn btn-ghost btn-lg" href="/contact">Contact the team</a></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

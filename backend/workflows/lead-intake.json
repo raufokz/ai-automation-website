@@ -1,0 +1,14 @@
+{
+  "name": "Lead intake — default DAG",
+  "match": "lead intake default automation",
+  "description": "Dagu-style pre-approved DAG. Import it from Admin → Workflows to cache it as an active template.",
+  "steps": [
+    { "skill": "capture_lead", "payload": {} },
+    { "skill": "enrich_lead", "payload": {} },
+    { "skill": "qualify_lead", "payload": {} },
+    { "skill": "draft_reply", "payload": {} },
+    { "skill": "send_ack_email", "payload": {} },
+    { "skill": "send_webhook", "payload": {} },
+    { "skill": "send_ai_email", "payload": {} }
+  ]
+}

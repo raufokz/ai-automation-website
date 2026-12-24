@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Services — AI Automation Services{% endblock %}
+{% block description %}Fixed-scope AI automation services: WhatsApp agents, workflow automation, document AI, voice agents, lead enrichment and content repurposing.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="kicker" data-reveal>What we build</span>
+    <h1 class="display max-80" data-reveal data-delay="1">Six automation systems. Fixed scopes, real deliverables.</h1>
+    <p class="lead" data-reveal data-delay="2">Each service is delivered as an owned, monitored system with documentation and a defined handover. Pricing shown is the starting scope — your audit confirms the exact build.</p>
+    <div class="btn-row mt-3" data-reveal data-delay="3">
+      <a class="btn btn-primary" href="/book">Book a free audit</a>
+      <a class="btn btn-ghost" href="/how-it-works">See the delivery process</a>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="grid grid-3">
+      {% for service in services %}
+      <a class="card card-lift service-card spotlight" href="/services/{{ service.slug }}" data-reveal data-delay="{{ (loop.index0 % 3) + 1 }}">
+        <div class="card-icon"><img src="/{{ service.icon }}" alt="" onerror="this.src='/images/logo.png'" /></div>
+        <h3>{{ service.title }}</h3>
+        <p>{{ service.blurb }}</p>
+        <div class="price">
+          <strong>{{ service.price }}</strong>
+          {% if service.price_sub %}<span>{{ service.price_sub }}</span>{% endif %}
+        </div>
+        <div class="flex between" style="margin-top:14px">
+          <span class="link-arrow text-sm">Service details <svg class="icon"><use href="#i-arrow"/></svg></span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="split">
+      <div data-reveal="left">
+        <span class="kicker">What every engagement includes</span>
+        <h2 class="display">The build is only half the job.</h2>
+        <p class="lead">A workflow that nobody monitors is a future outage. Every service ships with the operational scaffolding to keep it running.</p>
+      </div>
+      <div class="grid grid-2" data-reveal="right">
+        <div class="card"><div class="card-icon"><svg class="icon"><use href="#i-flow"/></svg></div><h3 style="font-size:1rem">Monitored runs</h3><p class="text-sm">Step logs, retries and failure alerts. You can see what ran, when, and why it stopped.</p></div>
+        <div class="card"><div class="card-icon"><svg class="icon"><use href="#i-shield"/></svg></div><h3 style="font-size:1rem">Human review</h3><p class="text-sm">Low-confidence AI output is routed to a person. Nothing risky is auto-sent.</p></div>
+        <div class="card"><div class="card-icon"><svg class="icon"><use href="#i-doc"/></svg></div><h3 style="font-size:1rem">Documentation</h3><p class="text-sm">Runbooks, environment notes and handover docs so your team is not locked in.</p></div>
+        <div class="card"><div class="card-icon"><svg class="icon"><use href="#i-clock"/></svg></div><h3 style="font-size:1rem">Defined support</h3><p class="text-sm">A written support window and escalation path, matched to the plan you choose.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="center max-70 mx-auto" data-reveal>
+      <span class="kicker" style="justify-content:center">Not sure where to start?</span>
+      <h2 class="display">The audit picks the service for you.</h2>
+      <p class="lead">We map your operations first, then recommend the smallest build that proves value. If the honest answer is “don't automate this yet”, we will say so.</p>
+      <div class="btn-row mt-3" style="justify-content:center">
+        <a class="btn btn-primary btn-lg" href="/book">Book the free audit <svg class="icon"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

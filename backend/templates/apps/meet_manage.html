@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Your booking · {{ booking.title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/css/apps.css" /><meta name="robots" content="noindex" />{% endblock %}
+{% block content %}
+<div class="meet-wrap" style="max-width:640px" id="manageRoot" data-uid="{{ booking.uid }}" data-start="{{ booking.start_utc }}" data-end="{{ booking.end_utc }}" data-tz="{{ booking.attendee_tz }}">
+  <div class="panel">
+    <div class="panel-body" style="padding:30px">
+      <div class="center">
+        {% if booking.status in ('cancelled','rejected') %}
+          <h1 style="margin:0 0 6px">This booking was {{ 'declined' if booking.status == 'rejected' else 'cancelled' }}</h1>
+          {% if booking.cancel_reason %}<p class="text-muted">Reason: {{ booking.cancel_reason }}</p>{% endif %}
+        {% elif booking.status == 'pending' %}
+          <h1 style="margin:0 0 6px">Booking requested</h1><p class="text-muted">The host will confirm shortly. You will get an email.</p>
+        {% else %}
+          <h1 style="margin:0 0 6px">This meeting is scheduled</h1><p class="text-muted">A calendar invite is attached below.</p>
+        {% endif %}
+      </div>
+      <dl class="kv mt-3">
+        <dt>What</dt><dd>{{ booking.title }}</dd>
+        <dt>When</dt><dd id="whenText">{{ booking.start_utc }}</dd>
+        <dt>Who</dt><dd>{{ prof.display_name if prof else 'Host' }} · {{ booking.attendee_name }} ({{ booking.attendee_email }})</dd>
+        <dt>Where</dt><dd>{% if booking.location.startswith('http') %}<a href="{{ booking.location }}" target="_blank" rel="noopener">{{ booking.location }}</a>{% else %}{{ booking.location or '—' }}{% endif %}</dd>
+        {% if booking.notes %}<dt>Notes</dt><dd style="white-space:pre-wrap">{{ booking.notes }}</dd>{% endif %}
+        <dt>Status</dt><dd><span class="status-pill {{ booking.status }}">{{ booking.status }}</span></dd>
+      </dl>
+      {% if booking.status in ('accepted','pending') %}
+      <div class="btn-row mt-3" style="justify-content:center">
+        <a class="btn btn-soft btn-sm" href="/meet/booking/{{ booking.uid }}.ics">Add to calendar (.ics)</a>
+        <a class="btn btn-ghost btn-sm" id="gcalLink" target="_blank" rel="noopener">Google Calendar</a>
+        {% if ev and prof %}<a class="btn btn-ghost btn-sm" href="/meet/{{ prof.slug }}/{{ ev.slug }}?reschedule={{ booking.uid }}">Reschedule</a>{% endif %}
+      </div>
+      <form id="cancelForm" class="mt-3" style="border-top:1px solid var(--line);padding-top:18px">
+        <div class="field"><label for="cancelReason">Need to cancel?</label><textarea id="cancelReason" class="sm" maxlength="500" placeholder="Reason (optional, shared with the host)"></textarea></div>
+        <button class="btn btn-ghost btn-sm" type="submit" id="cancelBtn">Cancel booking</button>
+        <div class="form-status mt-2" id="cancelStatus"></div>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var root = document.getElementById('manageRoot');
+  var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || root.dataset.tz;
+  var s = new Date(root.dataset.start), e = new Date(root.dataset.end);
+  var opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: tz };
+  document.getElementById('whenText').textContent = s.toLocaleString(undefined, opts) + ' – ' + e.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', timeZone: tz }) + ' (' + tz + ')';
+  var g = document.getElementById('gcalLink');
+  if (g) {
+    var f = function (d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+    g.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent({{ booking.title|tojson }}) +
+      '&dates=' + f(s) + '/' + f(e) + '&location=' + encodeURIComponent({{ booking.location|tojson }}) + '&details=' + encodeURIComponent(location.href);
+  }
+  var form = document.getElementById('cancelForm');
+  if (form) form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (!window.confirm('Cancel this booking?')) return;
+    var btn = document.getElementById('cancelBtn'); btn.disabled = true;
+    fetch('/api/meet/booking/' + root.dataset.uid + '/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason: document.getElementById('cancelReason').value }) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error); return d; }); })
+      .then(function () { location.reload(); })
+      .catch(function (err) { var st = document.getElementById('cancelStatus'); st.className = 'form-status show err'; st.textContent = err.message; btn.disabled = false; });
+  });
+})();
+</script>
+{% endblock %}
