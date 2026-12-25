@@ -48,11 +48,11 @@ Set `MYSQL_DATABASE` (plus host/user/password), run the schema and seed, and the
 - Real password, magic-link and Google sessions backed by MySQL.
 - Data scoped to the signed-in workspace (`workspace_id` on every row).
 - Server-side credit checks and an atomic ledger transaction.
-- OpenAI for AI nodes, chatbot replies, agent tasks and lead scoring.
-- Brevo for campaign and workflow email delivery.
+- Groq, Gemini, OpenRouter, Ollama or OpenAI for AI nodes, chatbot replies, agent tasks and lead scoring.
+- Any SMTP mailbox, Gmail or Brevo for email.
 - Stripe Checkout + webhook for subscriptions.
 
-Provider credentials are optional individually. If a capability is missing (for example `OPENAI_API_KEY`), the API returns a readable `503`/`501` and **does not charge credits**.
+Provider credentials are optional individually. If a capability is missing (for example no AI key), the API returns a readable `503`/`501` and **does not charge credits**.
 
 ---
 
@@ -155,7 +155,12 @@ Copy [`.env.example`](.env.example) to `.env.local`. The app reads these:
 | `DATABASE_URL` | Optional `mysql://user:pass@host:port/db` alternative to the `MYSQL_*` vars |
 | `MYSQL_CONNECTION_LIMIT` | Pool size (default `10`) |
 | `NEXT_PUBLIC_APP_URL` | Public origin for OAuth redirects, Stripe URLs and invite links |
-| `OPENAI_API_KEY` | AI nodes, chatbot, agents, lead scoring |
+| `GROQ_API_KEY` / `GEMINI_API_KEY` | Free AI providers; one is enough for every AI feature |
+| `OPENROUTER_API_KEY` / `OLLAMA_URL` / `OPENAI_API_KEY` | Other AI providers; `AI_PROVIDER` picks which is tried first |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Server mailbox for sign-in links, bookings and campaigns |
+| `TAVILY_API_KEY` | Full web search for agents (Wikipedia without it) |
+| `PAGESPEED_API_KEY` | Page speed tests (free Google key, required for that tool) |
+| `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` | Image generation on Cloudflare (Pollinations without it) |
 | `BREVO_API_KEY` | Campaign + workflow email delivery and invite emails |
 | `BREVO_SENDER_EMAIL` | Verified Brevo sender |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth sign-in |
@@ -169,6 +174,8 @@ Never expose `OPENAI_API_KEY`, `BREVO_API_KEY`, `STRIPE_SECRET_KEY` or `CRON_SEC
 ---
 
 ## Database setup and seed
+
+Import `scripts/sql/schema.sql` once. Tables added after the first release (projects, docs, bookings, recordings and the rest) are created by the app itself the first time it needs them.
 
 The SQL schema lives in [`scripts/sql/schema.sql`](scripts/sql/schema.sql) and is applied by `npm run db:setup`, which:
 
@@ -371,7 +378,7 @@ Open a chatbot, set it **Active** with the Website channel on, and paste its sni
 <script src="https://your-domain.com/embed.js" data-bot="EMBED_KEY" async></script>
 ```
 
-Each reply costs 1 credit of the bot's workspace and needs `OPENAI_API_KEY`. Visitors are rate limited.
+Each reply costs 1 credit of the bot's workspace and needs an AI key. Visitors are rate limited.
 
 ---
 
@@ -409,7 +416,6 @@ Each reply costs 1 credit of the bot's workspace and needs `OPENAI_API_KEY`. Vis
 | `GET/POST /api/agents` | List / create agents |
 | `PATCH/DELETE /api/agents/:id` | Update / delete |
 | `POST /api/agents/:id/run` | Agent task (10 credits) |
-| `GET/POST /api/integrations` | List / connect / disconnect |
 | `GET/POST /api/members` | List / invite (returns `devLink` when email is unconfigured) |
 | `PATCH/DELETE /api/members/:id` | Change role / remove |
 | `PATCH /api/workspace` | Rename workspace / slug |
@@ -418,6 +424,15 @@ Each reply costs 1 credit of the bot's workspace and needs `OPENAI_API_KEY`. Vis
 | `POST /api/billing/webhook` | Stripe events (admin DB client) |
 | `GET /api/cron/campaigns` | Scheduled campaign worker |
 | `GET /api/credits` | Current balance |
+| `/api/bookings/*`, `/api/public/book/:slug` | Booking pages and public booking |
+| `/api/inbox/*` | Live chat inbox |
+| `/api/projects`, `/api/tasks` | Projects and tasks |
+| `/api/docs/*` | Documents, sharing and writing help |
+| `/api/recordings/*`, `/api/public/recordings/:token` | Screen recordings and share links |
+| `/api/studio/*` | Image generation and file transcription |
+| `/api/tools/keywords`, `/api/tools/pagespeed` | Keyword ideas and page speed |
+| `GET/POST/DELETE /api/chatbots/:id/telegram` | Connect a Telegram bot |
+| `POST /api/public/telegram/:id` | Telegram webhook (secret header) |
 | `POST /api/credits/consume` | Guarded manual charge |
 | `POST /api/tools/seo/audit` | Real on-page SEO audit (3 credits on success) |
 | `GET/POST /api/tools/email/account` | Read / save encrypted Gmail SMTP or Brevo sender |
@@ -553,11 +568,13 @@ Run `npm run typecheck` and `npm run build` first, then `npm start` and verify:
 
 AI Automation is production-shaped, not a finished multi-year product. The following are intentionally explicit:
 
-- **Integrations** catalogue and connect/disconnect state are real, but OAuth token exchange for Google/Slack and live WhatsApp/Telegram webhooks are not implemented. Env-readiness badges tell you what is configured.
+- **WhatsApp** is not available: Meta requires a verified business account. Google and Slack connect through an Apps Script web app and an incoming webhook, not OAuth.
 - **Chatbot RAG** ranks document passages by keyword relevance (BM25), not embeddings. The `document_chunks` table is ready for vector search.
-- **Workflow execution** runs triggers, HTTP, AI, email, CRM and condition steps. Delay steps do not wait, and Loop and Google Sheets steps report that they cannot run.
-- **AI agents** produce a written deliverable; their web search, calendar and email tools are not executed.
-- **Campaign delivery** does not track opens or clicks.
+- **Workflows** run every step in the palette. Delays over 20 seconds need the cron worker; loops are capped at 100 items.
+- **AI agents** can search, read bookings and email contacts already in the CRM (3 emails per task at most).
+- **Studio** features depend on the browser: screen recording needs a desktop browser, live dictation needs Chrome or Edge, voice-overs are English only and download a model of about 90 MB once. Image generation uses a free service that can be slow.
+- **Recordings** are stored in the database: 60 MB each, 200 MB per workspace, 1 GB in total.
+- **SEO** covers on-page audit, keyword ideas and page speed. Rank tracking and backlinks need paid data.
 - **Demo mode** AI output is deterministic/simulated and says so. Demo entities live in `localStorage` and are not shared between browsers.
 - **Billing** handles checkout and subscription status sync. Proration, invoices API and tax handling are delegated to Stripe.
 - **Analytics** is derived from the ledger and stored counters; it is not a separate warehouse.

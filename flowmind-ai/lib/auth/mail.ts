@@ -1,40 +1,23 @@
 import "server-only";
 
+import { sendSystemMail, systemMailConfigured } from "../system-mail";
+
 /**
- * Transactional email (Brevo).
+ * Transactional email (any SMTP mailbox, or Brevo — see lib/system-mail.ts).
  *
- * Magic links and invitations are emailed when BREVO_API_KEY +
- * BREVO_SENDER_EMAIL are configured. When they are not, the auth routes return
- * the sign-in link in the JSON response so local development still works.
+ * Magic links and invitations are emailed when a sender is configured. When it
+ * is not, the auth routes return the sign-in link in the JSON response so local
+ * development still works.
  */
 
 export function mailConfigured() {
-  return Boolean(process.env.BREVO_API_KEY && process.env.BREVO_SENDER_EMAIL);
+  return systemMailConfigured();
 }
 
 async function sendEmail({ to, subject, html }: { to: string; subject: string; html: string }) {
-  const apiKey = process.env.BREVO_API_KEY;
-  const senderEmail = process.env.BREVO_SENDER_EMAIL;
-  if (!apiKey || !senderEmail) return { ok: false as const, reason: "not_configured" };
-
-  try {
-    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "api-key": apiKey },
-      body: JSON.stringify({
-        sender: { email: senderEmail, name: "AI Automation" },
-        to: [{ email: to }],
-        subject,
-        htmlContent: html,
-      }),
-    });
-    if (!response.ok) {
-      return { ok: false as const, reason: `Brevo returned ${response.status}` };
-    }
-    return { ok: true as const };
-  } catch (error) {
-    return { ok: false as const, reason: error instanceof Error ? error.message : "Network error" };
-  }
+  const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const result = await sendSystemMail({ to, subject, html, text });
+  return result.ok ? { ok: true as const } : { ok: false as const, reason: result.error ?? "send_failed" };
 }
 
 function escapeHtml(text: string) {

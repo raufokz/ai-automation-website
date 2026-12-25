@@ -55,6 +55,7 @@
       "input{flex:1;min-width:0;border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:9px 11px;font-size:13.5px;color:#1f2a47;background:#fff}",
       "form button{border:0;border-radius:10px;padding:0 14px;background:#3f7bf7;color:#fff;font-weight:600;cursor:pointer}",
       "form button:disabled{opacity:.5;cursor:default}",
+      ".human{border:0;background:none;color:#3f7bf7;font-size:12px;padding:6px 14px;cursor:pointer;text-align:left}",
     ].join("");
 
     var panel = el("div", "panel");
@@ -74,7 +75,9 @@
     send.type = "submit";
     form.append(input, send);
 
-    panel.append(el("div", "head", bot.name), log, form);
+    var human = el("button", "human", "Talk to a person");
+    human.type = "button";
+    panel.append(el("div", "head", bot.name), log, human, form);
 
     var toggle = el("button", "toggle", "💬");
     toggle.type = "button";
@@ -94,6 +97,63 @@
     }
 
     add("Hi! I'm " + bot.name + ". How can I help?", "bot");
+
+    // Replies typed by a person arrive by polling once the chat is handed over.
+    var seen = {};
+    var poller = null;
+
+    function poll() {
+      if (!conversationId || document.hidden) return;
+      fetch(api + "?conversationId=" + encodeURIComponent(conversationId))
+        .then(function (response) {
+          return response.ok ? response.json() : null;
+        })
+        .then(function (thread) {
+          if (!thread) return;
+          (thread.messages || []).forEach(function (item) {
+            if (seen[item.id]) return;
+            seen[item.id] = true;
+            history.push({ role: "assistant", content: item.content });
+            add(item.content, "bot");
+          });
+          if (!thread.handoff) {
+            human.hidden = false;
+            clearInterval(poller);
+            poller = null;
+          }
+        })
+        .catch(function () {});
+    }
+
+    function handedOver() {
+      human.hidden = true;
+      if (!poller) poller = setInterval(poll, 4000);
+    }
+
+    human.onclick = function () {
+      var email = window.prompt("Your email, so we can reply even if you leave (optional):", "") || "";
+      email = email.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) email = "";
+      human.disabled = true;
+      fetch(api, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "human", conversationId: conversationId, email: email }),
+      })
+        .then(function (response) {
+          return response.ok ? response.json() : null;
+        })
+        .then(function (data) {
+          human.disabled = false;
+          if (!data) return add("Could not reach the team. Please try again.", "bot");
+          conversationId = data.conversationId;
+          add("Thanks. A person will reply here.", "bot");
+          handedOver();
+        })
+        .catch(function () {
+          human.disabled = false;
+        });
+    };
 
     form.onsubmit = function (event) {
       event.preventDefault();
@@ -121,6 +181,11 @@
             return;
           }
           conversationId = result.data.conversationId;
+          if (result.data.handoff) {
+            history.push({ role: "user", content: message });
+            handedOver();
+            return;
+          }
           history.push({ role: "user", content: message }, { role: "assistant", content: result.data.reply });
           add(result.data.reply, "bot", result.data.sources);
         })

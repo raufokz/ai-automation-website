@@ -34,10 +34,7 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    /*
-     * Run on everything except static assets and image optimisation files.
-     */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
-  ],
+  // Only the dashboard is gated. Keeping /api out matters: middleware buffers
+  // request bodies and would cut uploads off at 10 MB.
+  matcher: ["/dashboard/:path*"],
 };

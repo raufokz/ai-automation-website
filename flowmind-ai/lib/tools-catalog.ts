@@ -71,7 +71,7 @@ export const EXTERNAL_TOOLS: ExternalTool[] = [
     ],
     docsUrl: "https://docs.comfy.org/",
     connectNote: "Once running, use its REST API at http://localhost:8188. Set COMFYUI_URL in .env.local to let AI Automation workflows call image/video prompts.",
-    nativeAlternative: "No native GPU engine yet — this app links to your ComfyUI instance.",
+    nativeAlternative: "Built in: Studio → Images creates pictures with a free image service. ComfyUI itself needs its own GPU server.",
   },
   {
     id: "voicestudio",
@@ -90,6 +90,7 @@ export const EXTERNAL_TOOLS: ExternalTool[] = [
     docker: "docker compose up --build",
     docsUrl: "https://github.com/debpalash/VoiceStudio#readme",
     connectNote: "The studio runs on its own port. Use the exported WAV/MP3 in AI Automation campaigns or upload it to your video editor.",
+    nativeAlternative: "Built in: Studio → Voice reads text aloud and makes English voice-overs in your browser. Voice cloning needs VoiceStudio itself.",
   },
   {
     id: "open-seo",
@@ -109,7 +110,7 @@ export const EXTERNAL_TOOLS: ExternalTool[] = [
     docker: "docker compose up -d",
     docsUrl: "https://github.com/every-app/open-seo#readme",
     connectNote: "Use the native SEO Audit in this hub for quick on-page checks, and OpenSEO for keyword/database research.",
-    nativeAlternative: "Native SEO Audit (this page) — no setup needed.",
+    nativeAlternative: "Built in: SEO Audit, keyword ideas and page speed on this page. Rank and backlink data need OpenSEO with a paid data source.",
   },
   {
     id: "appflowy",
@@ -124,6 +125,7 @@ export const EXTERNAL_TOOLS: ExternalTool[] = [
     docker: "docker compose up -d",
     docsUrl: "https://appflowy.com/docs",
     connectNote: "Use the self-hosted URL as a linked workspace. AI Automation keeps running your automations; AppFlowy holds the docs.",
+    nativeAlternative: "Built in: Docs, with sub-pages, AI help and public links.",
   },
   {
     id: "openwhispr",
@@ -137,6 +139,7 @@ export const EXTERNAL_TOOLS: ExternalTool[] = [
     commands: ["# Download the installer from the releases page:", "https://github.com/OpenWhispr/openwhispr/releases"],
     docsUrl: "https://github.com/OpenWhispr/openwhispr#readme",
     connectNote: "Runs on your desktop. Copy dictated text into AI Automation notes or campaign copy.",
+    nativeAlternative: "Built in: Dictate buttons and Studio → Speech to text. System-wide dictation needs the OpenWhispr desktop app.",
   },
   {
     id: "openproject",
@@ -151,6 +154,7 @@ export const EXTERNAL_TOOLS: ExternalTool[] = [
     docker: "docker run -d -p 8080:80 --name openproject openproject/openproject:15",
     docsUrl: "https://www.openproject.org/docs/installation-and-operations/",
     connectNote: "Open the self-hosted instance from the hub. Use its API token in AI Automation HTTP workflow nodes for project updates.",
+    nativeAlternative: "Built in: Projects, with board, list, timeline and hours.",
   },
   {
     id: "cal-diy",
@@ -165,6 +169,7 @@ export const EXTERNAL_TOOLS: ExternalTool[] = [
     docker: "docker compose up -d",
     docsUrl: "https://cal.com/docs/self-hosting",
     connectNote: "Paste your booking link into email templates in the Email Outreach tab.",
+    nativeAlternative: "Built in: Bookings, with a public booking link and calendar invites.",
   },
   {
     id: "chatwoot",
@@ -179,7 +184,7 @@ export const EXTERNAL_TOOLS: ExternalTool[] = [
     docker: "docker compose -f docker-compose.production.yaml up -d",
     docsUrl: "https://www.chatwoot.com/docs/self-hosted/deployment/docker",
     connectNote: "Use the Chatwoot API key + inbox ID in AI Automation to trigger automations from new conversations.",
-    nativeAlternative: "Native AI Chatbots (dashboard ? Chatbots) for website Q&A without setup.",
+    nativeAlternative: "Built in: AI Chatbots and the Inbox for live replies to website and Telegram chats.",
   },
   {
     id: "cap",
@@ -193,6 +198,7 @@ export const EXTERNAL_TOOLS: ExternalTool[] = [
     commands: ["git clone https://github.com/CapSoftware/Cap.git", "cd Cap", "pnpm install", "pnpm dev"],
     docsUrl: "https://cap.so/docs",
     connectNote: "Record with the Cap desktop app and paste the share link into outreach emails or CRM notes.",
+    nativeAlternative: "Built in: Studio → Screen recorder, with share links.",
   },
   {
     id: "n8n",

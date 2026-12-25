@@ -90,7 +90,7 @@ export const chatbotWriteSchema = z.object({
   description: z.string().max(500).optional().default(""),
   systemPrompt: z.string().max(8_000).optional().default(""),
   personality: z.string().max(300).optional().default(""),
-  model: z.enum(["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini"]).optional().default("gpt-4o-mini"),
+  model: z.enum(["auto", "gpt-4o-mini", "gpt-4o", "gpt-4.1-mini"]).optional().default("auto"),
   temperature: z.number().min(0).max(2).optional().default(0.3),
   channels: z
     .object({
@@ -213,7 +213,7 @@ export const contactScoreSchema = z.object({
 export const agentWriteSchema = z.object({
   name: z.string().trim().min(1, "Agent name is required").max(120),
   goal: z.string().trim().min(1, "Describe what the agent should do").max(2_000),
-  model: z.enum(["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini"]).optional().default("gpt-4o-mini"),
+  model: z.enum(["auto", "gpt-4o-mini", "gpt-4o", "gpt-4.1-mini"]).optional().default("auto"),
   tools: z.array(z.enum(["web_search", "send_email", "check_calendar"])).max(3).optional().default([]),
   status: z.enum(["active", "paused"]).optional().default("active"),
 });
@@ -288,12 +288,6 @@ export const emailSendSchema = z.object({
 /* ------------------------------------------------------------------ */
 /* Integrations, billing & workspace                                   */
 /* ------------------------------------------------------------------ */
-
-export const integrationToggleSchema = z.object({
-  provider: z.enum(["openai", "brevo", "google_sheets", "gmail", "slack", "stripe", "whatsapp"]),
-  action: z.enum(["connect", "disconnect"]),
-  accountLabel: z.string().max(160).optional().nullable(),
-});
 
 export const checkoutSchema = z.object({
   planId: z.enum(["pro", "business"]),

@@ -8,6 +8,8 @@ export interface MailMessage {
   toName?: string;
   subject: string;
   text: string;
+  html?: string;
+  attachments?: { filename: string; content: string; contentType: string }[];
 }
 
 export interface MailResult {
@@ -59,6 +61,8 @@ async function sendViaSmtp(account: EmailAccountConfig, message: MailMessage): P
       replyTo: account.replyTo || account.fromEmail,
       subject: message.subject,
       text: message.text,
+      html: message.html,
+      attachments: message.attachments,
     });
     return { ok: true, provider: account.provider, messageId: info.messageId };
   } catch (error) {
@@ -87,7 +91,15 @@ async function sendViaBrevo(account: EmailAccountConfig, message: MailMessage): 
         to: [{ email: message.to, name: message.toName || undefined }],
         replyTo: { email: account.replyTo || account.fromEmail },
         subject: message.subject,
-        textContent: message.text,
+        ...(message.html ? { htmlContent: message.html } : { textContent: message.text }),
+        ...(message.attachments?.length
+          ? {
+              attachment: message.attachments.map((file) => ({
+                name: file.filename,
+                content: Buffer.from(file.content, "utf8").toString("base64"),
+              })),
+            }
+          : {}),
       }),
     });
 

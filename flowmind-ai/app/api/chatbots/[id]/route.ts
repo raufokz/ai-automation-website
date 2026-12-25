@@ -4,6 +4,8 @@ import { chatbotPatchSchema, firstIssue } from "@/lib/schemas";
 import { createDbClient } from "@/lib/db/client";
 import { getWorkspaceContext } from "@/lib/workspace";
 import type { Chatbot } from "@/lib/types";
+import { ensureSchema } from "@/lib/db/migrate";
+import { disconnectTelegram, telegramChannel } from "@/lib/telegram";
 
 export const dynamic = "force-dynamic";
 
@@ -118,6 +120,10 @@ export async function DELETE(_request: Request, props: { params: Promise<{ id: s
   if (!db) {
     return NextResponse.json({ error: "db_unavailable", message: "Database is not configured." }, { status: 500 });
   }
+
+  await ensureSchema();
+  const channel = await telegramChannel(params.id);
+  if (channel?.workspaceId === ctx.workspace.id) await disconnectTelegram(params.id);
 
   const { error } = await db
     .from("chatbots")

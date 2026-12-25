@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { demoChatbotReply, openAiConfigured } from "@/lib/ai";
+import { aiConfigured, AI_SETUP_HINT, demoChatbotReply } from "@/lib/ai";
 import { answerChatbot, persistConversation } from "@/lib/chatbot";
 import { checkCredits, consumeCredits } from "@/lib/credits";
 import { getChatbot } from "@/lib/data";
@@ -69,12 +69,12 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
         history: history.map((turn) => ({ role: turn.role, content: turn.content })),
       });
     } else {
-      if (!openAiConfigured()) {
+      if (!aiConfigured()) {
         return NextResponse.json(
           {
             error: "ai_unavailable",
             message:
-              "OPENAI_API_KEY is not configured, so the chatbot could not reply. Nothing was charged. Add the key to enable live answers.",
+              `${AI_SETUP_HINT} Nothing was charged.`,
           },
           { status: 503 },
         );

@@ -26,6 +26,7 @@ import {
   Zap,
 } from "lucide-react";
 import { toast } from "sonner";
+import { TelegramPanel } from "@/components/chatbots/telegram-panel";
 import { UpgradeDialog } from "@/components/billing/upgrade-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -65,7 +66,7 @@ function toForm(bot: Chatbot | null): BotForm {
     description: bot?.description ?? "",
     systemPrompt: bot?.systemPrompt ?? "",
     personality: bot?.personality ?? "",
-    model: bot?.model ?? "gpt-4o-mini",
+    model: bot?.model ?? "auto",
     temperature: bot?.temperature ?? 0.3,
     status: bot?.status ?? "draft",
     channels: bot?.channels ?? { website: true, whatsapp: false, telegram: false },
@@ -680,7 +681,7 @@ export function ChatbotBuilder({
                 <p className="text-xs font-semibold">How testing works</p>
                 <ul className="mt-2 space-y-1.5 text-[10px] leading-relaxed text-muted-foreground">
                   <li>• Demo mode returns a simulated answer, clearly labelled in the reply.</li>
-                  <li>• Connected mode calls OpenAI with your prompt and indexed knowledge.</li>
+                  <li>• Connected mode asks the AI model with your prompt and indexed knowledge.</li>
                   <li>• Only successful replies are charged, so failures never cost credits.</li>
                 </ul>
               </Card>
@@ -890,6 +891,7 @@ export function ChatbotBuilder({
                     onChange={(event) => setForm((current) => ({ ...current, model: event.target.value }))}
                     className="h-10 w-full rounded-lg border border-black/[0.08] bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                   >
+                    <option value="auto">Automatic · free Groq or Gemini</option>
                     <option value="gpt-4o-mini">GPT-4o mini · fast + cheap</option>
                     <option value="gpt-4o">GPT-4o · most capable</option>
                     <option value="gpt-4.1-mini">GPT-4.1 mini · balanced</option>
@@ -971,32 +973,28 @@ export function ChatbotBuilder({
                   />
                 </div>
 
-                <div className="space-y-2.5">
-                  {(Object.keys(CHANNEL_LABELS) as (keyof Chatbot["channels"])[]).map((channel) => (
-                    <div key={channel} className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2">
-                        {channel === "website" ? (
-                          <Globe className="h-3.5 w-3.5 text-[#187adc]" />
-                        ) : (
-                          <MessageSquare className="h-3.5 w-3.5 text-[#5f5fd0]" />
-                        )}
-                        <span className="text-xs">{CHANNEL_LABELS[channel]}</span>
-                      </div>
-                      <Switch
-                        checked={form.channels[channel]}
-                        onCheckedChange={(checked) =>
-                          setForm((current) => ({
-                            ...current,
-                            channels: { ...current.channels, [channel]: checked },
-                          }))
-                        }
-                      />
-                    </div>
-                  ))}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Globe className="h-3.5 w-3.5 text-[#187adc]" />
+                    <span className="text-xs">{CHANNEL_LABELS.website}</span>
+                  </div>
+                  <Switch
+                    checked={form.channels.website}
+                    onCheckedChange={(checked) =>
+                      setForm((current) => ({ ...current, channels: { ...current.channels, website: checked } }))
+                    }
+                  />
                 </div>
 
+                <TelegramPanel
+                  chatbotId={chatbotId}
+                  demo={demo}
+                  live={form.status === "active"}
+                  onChange={(connected) => setForm((current) => ({ ...current, channels: { ...current.channels, telegram: connected } }))}
+                />
+
                 <p className="text-[9.5px] leading-relaxed text-muted-foreground">
-                  WhatsApp and Telegram require a connected channel in Integrations before messages can be delivered.
+                  WhatsApp is not available yet: Meta requires a verified business account for it.
                 </p>
               </Card>
 

@@ -13,8 +13,8 @@ const faqs = [
     a: "Every AI action has a transparent credit cost: 1 credit per chatbot message, 5 credits per AI workflow node, 10 credits per AI agent task and 2 credits per AI lead score. Non-AI actions like sending an email or updating a sheet are free. You can see every deduction in the credit ledger.",
   },
   {
-    q: "Can I use my own OpenAI API key?",
-    a: "On a self-hosted install, yes: set OPENAI_API_KEY on the server and AI usage is billed to your OpenAI account. Credits still apply per workspace so usage stays under control.",
+    q: "Which AI models can I use?",
+    a: "On a self-hosted install, add a free Groq or Google Gemini key, an OpenRouter key, a local Ollama, or your own OpenAI key. Credits still apply per workspace so usage stays under control.",
   },
   {
     q: "What happens when I run out of credits?",
@@ -38,7 +38,7 @@ const faqs = [
   },
   {
     q: "What integrations are available today?",
-    a: "Working today: OpenAI, Brevo and Gmail for email, Stripe billing, incoming webhooks and forms, outgoing HTTP requests, and a website chat widget. Google Sheets, Slack, WhatsApp and Telegram actions are not available yet.",
+    a: "Working today: Groq, Gemini and OpenAI models, any SMTP mailbox, Gmail or Brevo for email, Google Sheets through Apps Script, Slack webhooks, Stripe billing, incoming webhooks and forms, outgoing HTTP requests, a website chat widget with live hand-over, and Telegram bots. WhatsApp is not available yet.",
   },
 ];
 

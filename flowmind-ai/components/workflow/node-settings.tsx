@@ -26,6 +26,25 @@ interface SettingsNode {
   data: FlowNodeData;
 }
 
+const SHEET_SCRIPT = `function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var file = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = file.getSheetByName(data.sheet) || file.insertSheet(data.sheet || "Sheet1");
+  var keys = Object.keys(data.row);
+  if (sheet.getLastRow() === 0) sheet.appendRow(keys);
+  var head = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var line = head.map(function (name) { return data.row[name] === undefined ? "" : String(data.row[name]); });
+  var found = -1;
+  if (data.operation === "update" && data.row.email) {
+    var column = head.indexOf("email");
+    var values = sheet.getDataRange().getValues();
+    for (var i = 1; i < values.length; i++) if (values[i][column] === data.row.email) found = i + 1;
+  }
+  if (found > 0) sheet.getRange(found, 1, 1, line.length).setValues([line]);
+  else sheet.appendRow(line);
+  return ContentService.createTextOutput("ok");
+}`;
+
 function Field({
   label,
   children,
@@ -315,14 +334,40 @@ export function NodeSettings({
             <Field label="To" hint="Use merge tags such as {{contact.email}}.">
               <Input value={String(config.to ?? "")} onChange={(event) => update({}, { to: event.target.value })} className="h-9 text-xs" />
             </Field>
-            <Field label="From">
-              <Input value={String(config.from ?? "")} onChange={(event) => update({}, { from: event.target.value })} className="h-9 text-xs" />
+            <p className="text-[10px] leading-relaxed text-muted-foreground">
+              Sent from the account saved under Tools Hub → Email, or the server&apos;s SMTP account.
+            </p>
+          </>
+        )}
+
+        {node.data.subtype === "slack_message" && (
+          <>
+            <Field label="Incoming webhook URL" hint="Free in Slack: Apps → Incoming Webhooks → Add to channel.">
+              <Input value={String(config.webhookUrl ?? "")} onChange={(event) => update({}, { webhookUrl: event.target.value })} placeholder="https://hooks.slack.com/services/..." className="h-9 font-mono text-[10px]" />
+            </Field>
+            <Field label="Message" hint="Merge tags such as {{contact.email}} work here.">
+              <Textarea value={String(config.message ?? "")} onChange={(event) => update({}, { message: event.target.value })} rows={3} className="text-xs" />
+            </Field>
+          </>
+        )}
+
+        {node.data.subtype === "create_task" && (
+          <>
+            <Field label="Task title">
+              <Input value={String(config.title ?? "")} onChange={(event) => update({}, { title: event.target.value })} className="h-9 text-xs" />
+            </Field>
+            <Field label="Details">
+              <Textarea value={String(config.description ?? "")} onChange={(event) => update({}, { description: event.target.value })} rows={3} className="text-xs" />
             </Field>
           </>
         )}
 
         {node.data.subtype === "google_sheet" && (
           <>
+            <Field label="Apps Script web app URL" hint="In your sheet: Extensions → Apps Script, paste the code below, Deploy → Web app → access: Anyone, then paste the URL here.">
+              <Input value={String(config.scriptUrl ?? "")} onChange={(event) => update({}, { scriptUrl: event.target.value })} placeholder="https://script.google.com/macros/s/.../exec" className="h-9 font-mono text-[10px]" />
+            </Field>
+            <pre className="max-h-40 overflow-auto rounded-lg border border-black/[0.06] bg-black/[0.03] p-2 text-[9px] leading-relaxed">{SHEET_SCRIPT}</pre>
             <Field label="Spreadsheet">
               <Input value={String(config.spreadsheet ?? "")} onChange={(event) => update({}, { spreadsheet: event.target.value })} className="h-9 text-xs" />
             </Field>
@@ -404,11 +449,12 @@ export function NodeSettings({
           <>
             <div className="grid grid-cols-2 gap-2">
               <Field label="Model">
-                <Select value={String(config.model ?? "gpt-4o-mini")} onValueChange={(value) => update({}, { model: value })}>
+                <Select value={String(config.model ?? "auto")} onValueChange={(value) => update({}, { model: value })}>
                   <SelectTrigger className="h-9 text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="auto">Automatic (free)</SelectItem>
                     <SelectItem value="gpt-4o-mini">gpt-4o-mini</SelectItem>
                     <SelectItem value="gpt-4o">gpt-4o</SelectItem>
                     <SelectItem value="gpt-4.1-mini">gpt-4.1-mini</SelectItem>

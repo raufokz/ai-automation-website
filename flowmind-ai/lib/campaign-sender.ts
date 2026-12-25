@@ -1,19 +1,23 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
 import type { RowDataPacket } from "mysql2";
 import { demoContacts, demoEmailLists } from "./demo-data";
 import { createDbClient } from "./db/client";
+import { ensureSchema } from "./db/migrate";
 import { requirePool } from "./db/pool";
+import { NO_SENDER_HINT, workspaceSender, type Sender } from "./system-mail";
+import { addTracking } from "./tracking";
 import type { Campaign, WorkspaceContext } from "./types";
 
 /**
  * Campaign delivery.
  *
  * Demo mode simulates delivery using seeded audience sizes. Connected mode
- * sends through Brevo's transactional API and records an `email_sends` row per
- * recipient. Large audiences go out in batches: the campaign stays "sending"
+ * sends from the workspace's own mailbox (or the server's), records an
+ * `email_sends` row per recipient and counts opens and clicks. Large audiences go out in batches: the campaign stays "sending"
  * and the cron worker continues it. Sequence follow-ups are sent by the same
- * worker. Without Brevo credentials nothing is sent and the caller receives an
+ * worker. Without a sender account nothing is sent and the caller receives an
  * honest error.
  */
 
@@ -94,16 +98,10 @@ export async function deliverCampaign(ctx: WorkspaceContext, campaign: Campaign)
     };
   }
 
-  if (!process.env.BREVO_API_KEY || !process.env.BREVO_SENDER_EMAIL) {
-    return {
-      ok: false,
-      status: campaign.status,
-      recipients,
-      sent: 0,
-      failed: 0,
-      message:
-        "Brevo is not configured. Add BREVO_API_KEY and BREVO_SENDER_EMAIL to send live campaigns. Nothing was sent.",
-    };
+  await ensureSchema();
+  const sender = await workspaceSender(ctx.workspace.id);
+  if (!sender) {
+    return { ok: false, status: campaign.status, recipients, sent: 0, failed: 0, message: `${NO_SENDER_HINT} Nothing was sent.` };
   }
 
   const db = createDbClient();
@@ -146,7 +144,7 @@ export async function deliverCampaign(ctx: WorkspaceContext, campaign: Campaign)
     let sent = 0;
     let failed = 0;
     for (const contact of batch) {
-      const ok = await sendToContact(ctx.workspace.id, campaign, contact, campaign.subject, campaign.templateHtml);
+      const ok = await sendToContact(sender, ctx.workspace.id, campaign, contact, campaign.subject, campaign.templateHtml);
       if (ok) sent += 1;
       else failed += 1;
     }
@@ -159,9 +157,8 @@ export async function deliverCampaign(ctx: WorkspaceContext, campaign: Campaign)
       .update({
         status,
         recipients: delivered,
-        // Nothing tracks opens or clicks yet, so seeded numbers must not survive a real send.
-        opens: 0,
-        clicks: 0,
+        // Seeded numbers must not survive the first real send.
+        ...(history.size === 0 ? { opens: 0, clicks: 0 } : {}),
         send_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       })
@@ -176,10 +173,10 @@ export async function deliverCampaign(ctx: WorkspaceContext, campaign: Campaign)
       failed,
       message:
         sent > 0
-          ? `Sent ${sent} email${sent === 1 ? "" : "s"}${failed ? ` (${failed} failed)` : ""} through Brevo.${remaining ? ` ${remaining} more are queued for the scheduler.` : ""}`
+          ? `Sent ${sent} email${sent === 1 ? "" : "s"}${failed ? ` (${failed} failed)` : ""} from ${sender.from}.${remaining ? ` ${remaining} more are queued for the scheduler.` : ""}`
           : batch.length === 0
             ? "Everyone in this audience has already received it."
-            : "Brevo rejected every email. Check the sender domain and API key.",
+            : "Every email was rejected. Check the sender account under Tools Hub → Email.",
     };
   } finally {
     busy.delete(campaign.id);
@@ -247,6 +244,7 @@ function merge(text: string, contact: Recipient, asHtml: boolean) {
 }
 
 async function sendToContact(
+  sender: Sender,
   workspaceId: string,
   campaign: Campaign,
   contact: Recipient,
@@ -254,40 +252,33 @@ async function sendToContact(
   bodyTemplate: string,
 ) {
   const subject = merge(subjectTemplate || campaign.subject, contact, false);
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "");
+  const sendId = randomUUID();
+  const body = merge(bodyTemplate, contact, true) || `<p>${merge(subject, contact, true)}</p>`;
   const footer = appUrl
     ? `<p style="margin-top:32px;font-size:11px;color:#8b8ba3"><a href="${appUrl}/api/public/unsubscribe/${contact.id}">Unsubscribe</a></p>`
     : "";
+  const html = (appUrl ? addTracking(body, sendId, appUrl) : body) + footer;
+  const text = body.replace(/<br\s*\/?>|<\/p>/gi, "\n").replace(/<[^>]+>/g, "").trim();
 
-  let error: string | null = null;
-  try {
-    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "api-key": process.env.BREVO_API_KEY ?? "" },
-      body: JSON.stringify({
-        sender: { email: process.env.BREVO_SENDER_EMAIL, name: "AI Automation" },
-        to: [{ email: contact.email, name: contact.name }],
-        subject,
-        htmlContent: (merge(bodyTemplate, contact, true) || `<p>${merge(subject, contact, true)}</p>`) + footer,
-      }),
-    });
-    if (!response.ok) {
-      error = `Brevo returned ${response.status}. ${(await response.text().catch(() => "")).slice(0, 160)}`;
-    }
-  } catch (cause) {
-    error = cause instanceof Error ? cause.message : "Network error";
-  }
-
-  await createDbClient()?.from("email_sends").insert({
+  // Recorded first, so an open that arrives at once finds its row.
+  const db = createDbClient();
+  await db?.from("email_sends").insert({
+    id: sendId,
     workspace_id: workspaceId,
     campaign_id: campaign.id,
     contact_id: contact.id,
     email: contact.email,
-    status: error ? "failed" : "sent",
+    status: "queued",
     sent_at: new Date().toISOString(),
-    error,
   });
-  return !error;
+
+  const result = await sender.send({ to: contact.email, toName: contact.name, subject, html, text });
+  await db
+    ?.from("email_sends")
+    .update({ status: result.ok ? "sent" : "failed", error: result.error ?? null })
+    .eq("id", sendId);
+  return result.ok;
 }
 
 /**
@@ -296,9 +287,10 @@ async function sendToContact(
  */
 export async function sendFollowUps(ctx: WorkspaceContext, campaign: Campaign) {
   const steps = campaign.sequence;
-  if (steps.length < 2 || !process.env.BREVO_API_KEY || !process.env.BREVO_SENDER_EMAIL || busy.has(campaign.id)) {
-    return 0;
-  }
+  if (steps.length < 2 || busy.has(campaign.id)) return 0;
+  await ensureSchema();
+  const sender = await workspaceSender(ctx.workspace.id);
+  if (!sender) return 0;
 
   busy.add(campaign.id);
   try {
@@ -313,7 +305,7 @@ export async function sendFollowUps(ctx: WorkspaceContext, campaign: Campaign) {
       const dueAt = progress.lastSent + step.delayDays * DAY_MS;
       // A step overdue by over a week (scheduler was off) is not sent out of the blue.
       if (Date.now() < dueAt || Date.now() > dueAt + 7 * DAY_MS) continue;
-      if (await sendToContact(ctx.workspace.id, campaign, contact, step.subject, step.body)) sent += 1;
+      if (await sendToContact(sender, ctx.workspace.id, campaign, contact, step.subject, step.body)) sent += 1;
     }
     return sent;
   } finally {

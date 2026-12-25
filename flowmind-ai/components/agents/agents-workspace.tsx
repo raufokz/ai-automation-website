@@ -77,7 +77,7 @@ const PRESETS = [
   },
 ];
 
-const EMPTY_AGENT = { name: "", goal: "", model: "gpt-4o-mini", tools: [] as AgentTool[], status: "active" as Agent["status"] };
+const EMPTY_AGENT = { name: "", goal: "", model: "auto", tools: [] as AgentTool[], status: "active" as Agent["status"] };
 
 export function AgentsWorkspace({
   initialAgents,
@@ -155,7 +155,7 @@ export function AgentsWorkspace({
   function openCreate(preset?: (typeof PRESETS)[number]) {
     setForm(
       preset
-        ? { name: preset.name, goal: preset.goal, model: "gpt-4o-mini", tools: preset.tools, status: "active" }
+        ? { name: preset.name, goal: preset.goal, model: "auto", tools: preset.tools, status: "active" }
         : EMPTY_AGENT,
     );
     setCreateOpen(true);
@@ -358,7 +358,7 @@ export function AgentsWorkspace({
       {demo && (
         <div className="flex flex-col gap-2 rounded-xl border border-amber-400/15 bg-amber-500/[0.05] px-4 py-2.5 text-[11px] text-amber-700/80 sm:flex-row sm:items-center sm:justify-between">
           <span>
-            Demo tools are simulated in the step trace. Connect OpenAI and the relevant integrations for real work, and
+            Demo tools are simulated in the step trace. Connect an AI key and the relevant integrations for real work, and
             agents never pretend a tool ran when it did not.
           </span>
           <a href="/dashboard/integrations" className="shrink-0 font-medium text-amber-700 hover:underline">
@@ -732,6 +732,7 @@ export function AgentsWorkspace({
                 onChange={(event) => setForm((current) => ({ ...current, model: event.target.value }))}
                 className="h-10 w-full rounded-lg border border-black/[0.08] bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               >
+                <option value="auto">Automatic · free Groq or Gemini</option>
                 <option value="gpt-4o-mini">GPT-4o mini · fast + cheap</option>
                 <option value="gpt-4o">GPT-4o · most capable</option>
                 <option value="gpt-4.1-mini">GPT-4.1 mini · balanced</option>

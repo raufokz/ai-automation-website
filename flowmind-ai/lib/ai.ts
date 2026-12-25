@@ -1,12 +1,15 @@
 import "server-only";
 
+import { complete } from "./ai-providers";
 import type { AgentTool, Contact } from "./types";
+
+export { AI_SETUP_HINT, aiConfigured, aiProviderLabel } from "./ai-providers";
 
 /**
  * Small provider layer shared by chatbots, agents and lead scoring.
  *
  * Demo responses are deterministic and clearly simulated; connected mode makes
- * a real OpenAI call and throws a readable error when the key is missing. API
+ * a real model call and throws a readable error when no provider is set up. API
  * routes translate those errors into honest responses and never charge credits
  * for work that did not run.
  */
@@ -16,50 +19,16 @@ export interface ChatTurn {
   content: string;
 }
 
-export function openAiConfigured() {
-  return Boolean(process.env.OPENAI_API_KEY);
-}
-
-export async function openAiChat({
-  messages,
-  model = "gpt-4o-mini",
-  temperature = 0.3,
-  maxTokens = 600,
-}: {
+/** One text answer from whichever provider is configured (see ai-providers.ts). */
+export async function aiChat(options: {
   messages: ChatTurn[];
   model?: string;
   temperature?: number;
   maxTokens?: number;
 }): Promise<string> {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    throw new Error("OPENAI_API_KEY is not configured. Add it to .env.local to run AI features.");
-  }
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45_000);
-  try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ model, temperature, max_tokens: maxTokens, messages }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      throw new Error(`OpenAI returned ${response.status}. ${detail.slice(0, 200)}`);
-    }
-
-    const json: any = await response.json();
-    const text = json?.choices?.[0]?.message?.content;
-    if (typeof text !== "string" || !text.trim()) {
-      throw new Error("OpenAI returned an empty response.");
-    }
-    return text.trim();
-  } finally {
-    clearTimeout(timer);
-  }
+  const result = await complete({ maxTokens: 600, ...options });
+  if (!result.text) throw new Error("The model returned an empty response.");
+  return result.text;
 }
 
 /** Deterministic demo reply that still feels specific to the question. */

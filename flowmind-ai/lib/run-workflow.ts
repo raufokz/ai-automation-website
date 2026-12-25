@@ -1,8 +1,14 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
+import type { RowDataPacket } from "mysql2";
+import { complete } from "./ai-providers";
 import { createDbClient } from "./db/client";
+import { ensureSchema } from "./db/migrate";
+import { requirePool } from "./db/pool";
 import { safeFetch } from "./net-guard";
 import { CREDIT_COSTS } from "./plans";
+import { NO_SENDER_HINT, workspaceSender } from "./system-mail";
 import type { RunLogEntry, WorkflowDefinition, WorkflowEdge, WorkflowNode } from "./types";
 
 /**
@@ -36,11 +42,32 @@ interface RunOptions {
   trigger: string;
   /** Payload received by a webhook or form trigger. */
   input?: Record<string, unknown>;
+  /** Needed to park the rest of a run behind a delay. */
+  workflowId?: string;
+  /** Continue a run that was waiting at a delay. */
+  resume?: ResumeState;
+  /** How many AI steps the workspace can still pay for. */
+  aiBudget?: number;
 }
+
+export interface ResumeState {
+  context: RunContext;
+  queue: string[];
+  visited: string[];
+}
+
+/** Waits this short are slept through; longer ones are resumed by the scheduler. */
+const INLINE_WAIT_SECONDS = 20;
+const MAX_STEPS = 300;
+const UNIT_SECONDS: Record<string, number> = { seconds: 1, minutes: 60, hours: 3_600, days: 86_400 };
 
 interface StepResult {
   log: RunLogEntry;
   branch?: Branch;
+  /** Delay steps: park the steps that follow for this long. */
+  waitSeconds?: number;
+  /** Loop steps: run the steps that follow once per item. */
+  items?: unknown[];
 }
 
 function logEntry(
@@ -203,42 +230,76 @@ function demoAiOutput(prompt: string) {
   return { summary: "Demo output: the model analysed the upstream data and returned a concise result." };
 }
 
-async function callOpenAI(node: WorkflowNode, context: RunContext) {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    throw new Error("OPENAI_API_KEY is not configured. Add it to .env.local to run AI nodes.");
-  }
-
+async function callModel(node: WorkflowNode, context: RunContext) {
   const prompt = resolve(node.data.config.prompt ?? "", context);
-  const model = String(node.data.config.model ?? "gpt-4o-mini");
-  const temperature = Number(node.data.config.temperature ?? 0.3);
+  const result = await complete({
+    model: String(node.data.config.model ?? ""),
+    temperature: Number(node.data.config.temperature ?? 0.3),
+    maxTokens: 900,
+    messages: [
+      { role: "system", content: "You are a workflow step. Return concise, useful output for the next step." },
+      { role: "user", content: `${prompt}\n\nUpstream data:\n${JSON.stringify(context, null, 2).slice(0, 12_000)}` },
+    ],
+  });
+  if (!result.text) throw new Error("The model returned an empty response.");
+  return result.text;
+}
 
+/** The list a loop walks over: an array, or a JSON/comma separated string. */
+function loopItems(context: RunContext, path: string): unknown[] {
+  const found =
+    readPath(context, path) ?? (path.startsWith("trigger.") ? readPath(context, path.replace("trigger.", "trigger.body.")) : undefined);
+  if (Array.isArray(found)) return found;
+  if (typeof found === "string" && found.trim()) {
+    try {
+      const parsed = JSON.parse(found);
+      if (Array.isArray(parsed)) return parsed;
+    } catch {
+      // Not JSON: treat it as a list of values.
+    }
+    return found.split(/[\n,]+/).map((item) => item.trim()).filter(Boolean);
+  }
+  throw new Error(`Loop found no list at "${path}". Send an array with the trigger, for example {"items": [1, 2]}.`);
+}
+
+async function createTask(workspaceId: string, title: string, description: string) {
+  await ensureSchema();
+  const pool = requirePool();
+  const [projects] = await pool.query<RowDataPacket[]>(
+    "SELECT id FROM projects WHERE workspace_id = ? AND name = 'Automation' LIMIT 1",
+    [workspaceId],
+  );
+  let projectId = projects[0]?.id as string | undefined;
+  if (!projectId) {
+    projectId = randomUUID();
+    await pool.query("INSERT INTO projects (id, workspace_id, name, description) VALUES (?, ?, 'Automation', ?)", [
+      projectId,
+      workspaceId,
+      "Tasks created by workflows",
+    ]);
+  }
+  await pool.query("INSERT INTO tasks (id, workspace_id, project_id, title, description) VALUES (?, ?, ?, ?, ?)", [
+    randomUUID(),
+    workspaceId,
+    projectId,
+    title.slice(0, 255),
+    description.slice(0, 4_000),
+  ]);
+}
+
+async function postJson(url: string, body: unknown) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 30_000);
+  const timer = setTimeout(() => controller.abort(), 20_000);
   try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await safeFetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model,
-        temperature,
-        messages: [
-          { role: "system", content: "You are a workflow step. Return concise, useful output for the next step." },
-          { role: "user", content: `${prompt}\n\nUpstream data:\n${JSON.stringify(context, null, 2)}` },
-        ],
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
       signal: controller.signal,
     });
-
-    if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      throw new Error(`OpenAI returned ${response.status}. ${detail.slice(0, 180)}`);
-    }
-
-    const json: any = await response.json();
-    const text = json?.choices?.[0]?.message?.content ?? "";
-    if (!text) throw new Error("OpenAI returned an empty response.");
-    return text as string;
+    const text = await response.text().catch(() => "");
+    if (!response.ok) throw new Error(`The service returned ${response.status}. ${text.slice(0, 160)}`);
+    return text;
   } finally {
     clearTimeout(timer);
   }
@@ -283,12 +344,24 @@ async function executeNode(node: WorkflowNode, context: RunContext, options: Run
     }
 
     if (kind === "delay") {
-      const amount = String(config.amount ?? "1");
+      const amount = Math.max(0, Number(config.amount ?? 1) || 0);
       const unit = String(config.unit ?? "hours");
-      const message = demo
-        ? `Demo run: simulated a ${amount} ${unit} delay and continued immediately.`
-        : `Noted a ${amount} ${unit} delay. Waiting is not supported yet, so the run continued immediately.`;
-      return { log: logEntry(node, "success", message, 0, Date.now() - started) };
+      const seconds = Math.min(amount * (UNIT_SECONDS[unit] ?? 3_600), 90 * 86_400);
+      if (demo) {
+        return {
+          log: logEntry(node, "success", `Demo run: simulated a ${amount} ${unit} delay and continued immediately.`, 0, Date.now() - started),
+        };
+      }
+      if (seconds <= INLINE_WAIT_SECONDS) {
+        await new Promise((resolveWait) => setTimeout(resolveWait, seconds * 1000));
+        return { log: logEntry(node, "success", `Waited ${amount} ${unit}.`, 0, Date.now() - started) };
+      }
+      if (!options.workspaceId || !options.workflowId) throw new Error("Save the workflow before running a delay step.");
+      const at = new Date(Date.now() + seconds * 1000);
+      return {
+        log: logEntry(node, "success", `Waiting ${amount} ${unit}. The next steps run after ${at.toISOString()}.`, 0, Date.now() - started),
+        waitSeconds: seconds,
+      };
     }
 
     if (kind === "loop") {
@@ -297,7 +370,13 @@ async function executeNode(node: WorkflowNode, context: RunContext, options: Run
           log: logEntry(node, "success", "Demo run: simulated iterating over 3 sample items.", 0, Date.now() - started),
         };
       }
-      throw new Error("Loop steps cannot be executed yet. Remove this node to run the workflow.");
+      const path = String(config.items ?? "trigger.items");
+      const limit = Math.min(Math.max(Number(config.maxIterations ?? 50) || 50, 1), 100);
+      const items = loopItems(context, path).slice(0, limit);
+      return {
+        log: logEntry(node, "success", `Looping over ${items.length} item(s). Use {{item}} in the steps that follow.`, 0, Date.now() - started),
+        items,
+      };
     }
 
     if (kind === "ai") {
@@ -315,7 +394,7 @@ async function executeNode(node: WorkflowNode, context: RunContext, options: Run
         };
       }
 
-      const text = await callOpenAI(node, context);
+      const text = await callModel(node, context);
       context.ai = parseAi(text);
       writePath(context, String(config.outputVariable || "ai.result"), text);
       return {
@@ -358,9 +437,6 @@ async function executeNode(node: WorkflowNode, context: RunContext, options: Run
 
       if (subtype === "send_email") {
         const to = resolve(config.to || "{{contact.email}}", context);
-        // The catalog placeholder is not a verified sender.
-        const ownSender = config.from && config.from !== "hello@company.com" ? config.from : undefined;
-        const from = resolve(ownSender ?? process.env.BREVO_SENDER_EMAIL ?? "", context);
         const subject = resolve(config.template || node.data.label, context);
         const message = resolve(config.message || subject, context);
         if (demo) {
@@ -368,36 +444,26 @@ async function executeNode(node: WorkflowNode, context: RunContext, options: Run
             log: logEntry(
               node,
               "success",
-              `Demo run: simulated sending "${subject}"${to ? ` to ${to || "the contact"}` : ""}. No email was sent.`,
+              `Demo run: simulated sending "${subject}"${to ? ` to ${to}` : ""}. No email was sent.`,
               0,
               Date.now() - started + 200,
             ),
           };
         }
 
-        if (!process.env.BREVO_API_KEY) throw new Error("BREVO_API_KEY is not configured, so the email was not sent.");
-        if (!to || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) {
+        if (!to || !EMAIL_RE.test(to)) {
           throw new Error(`No valid recipient email in context (resolved "${to || "empty"}"). Pass contact.email from a trigger.`);
         }
-        if (!from || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(from)) {
-          throw new Error(`No valid sender email. Set BREVO_SENDER_EMAIL or the node's From field (resolved "${from || "empty"}").`);
-        }
-
-        const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "api-key": process.env.BREVO_API_KEY },
-          body: JSON.stringify({
-            sender: { email: from, name: "AI Automation" },
-            to: [{ email: to }],
-            subject,
-            htmlContent: `<p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>`,
-          }),
+        const sender = options.workspaceId ? await workspaceSender(options.workspaceId) : null;
+        if (!sender) throw new Error(`${NO_SENDER_HINT} The email was not sent.`);
+        const sent = await sender.send({
+          to,
+          subject,
+          text: message,
+          html: `<p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>`,
         });
-        if (!response.ok) {
-          const detail = await response.text().catch(() => "");
-          throw new Error(`Brevo returned ${response.status}. ${detail.slice(0, 160)}`);
-        }
-        return { log: logEntry(node, "success", `Email queued via Brevo for ${to}.`, 0, Date.now() - started) };
+        if (!sent.ok) throw new Error(`The email was not sent: ${sent.error}`);
+        return { log: logEntry(node, "success", `Email sent from ${sender.from} to ${to}.`, 0, Date.now() - started) };
       }
 
       if (subtype === "google_sheet") {
@@ -406,7 +472,43 @@ async function executeNode(node: WorkflowNode, context: RunContext, options: Run
             log: logEntry(node, "success", `Demo run: simulated writing to sheet "${String(config.spreadsheet ?? "")}".`, 0, Date.now() - started + 250),
           };
         }
-        throw new Error("Google Sheets needs a stored OAuth token. Connect Google Sheets in Integrations, then rerun.");
+        const url = String(config.scriptUrl || process.env.GOOGLE_SHEETS_WEBHOOK_URL || "").trim();
+        if (!/^https:\/\/script\.google\.com\//.test(url)) {
+          throw new Error("Paste your Google Apps Script web app URL into this step (the step's settings show the script to use).");
+        }
+        const trigger = context.trigger as { body?: Record<string, unknown> } | undefined;
+        const row = (context.contact ?? trigger?.body ?? context) as Record<string, unknown>;
+        await postJson(url, {
+          spreadsheet: String(config.spreadsheet ?? ""),
+          sheet: String(config.sheet ?? ""),
+          operation: String(config.operation ?? "append"),
+          row,
+        });
+        return { log: logEntry(node, "success", `Row sent to the Google Sheet "${String(config.sheet ?? "")}".`, 0, Date.now() - started) };
+      }
+
+      if (subtype === "slack_message") {
+        const message = resolve(config.message ?? "", context) || String(node.data.label);
+        if (demo) {
+          return { log: logEntry(node, "success", "Demo run: simulated a Slack message.", 0, Date.now() - started + 120) };
+        }
+        const url = String(config.webhookUrl || process.env.SLACK_WEBHOOK_URL || "").trim();
+        if (!/^https:\/\/hooks\.slack\.com\//.test(url)) {
+          throw new Error("Paste a Slack incoming webhook URL (https://hooks.slack.com/...) into this step.");
+        }
+        await postJson(url, { text: message });
+        return { log: logEntry(node, "success", "Posted the message to Slack.", 0, Date.now() - started) };
+      }
+
+      if (subtype === "create_task") {
+        const title = resolve(config.title ?? "", context).trim() || String(node.data.label);
+        const description = resolve(config.description ?? "", context);
+        if (demo) {
+          return { log: logEntry(node, "success", `Demo run: simulated creating the task "${title}".`, 0, Date.now() - started + 100) };
+        }
+        if (!options.workspaceId) throw new Error("No workspace for this run, so the task was not created.");
+        await createTask(options.workspaceId, title, description);
+        return { log: logEntry(node, "success", `Created the task "${title}" in the Automation project.`, 0, Date.now() - started) };
       }
 
       if (subtype === "crm_contact") {
@@ -455,13 +557,13 @@ async function executeNode(node: WorkflowNode, context: RunContext, options: Run
 
 export async function runWorkflow(
   definition: WorkflowDefinition,
-  { demo, workspaceId, trigger = "manual", input }: Omit<RunOptions, "trigger"> & { trigger?: string },
+  { demo, workspaceId, workflowId, trigger = "manual", input, resume, aiBudget = Infinity }: Omit<RunOptions, "trigger"> & { trigger?: string },
 ): Promise<RunResult> {
   const startedAt = Date.now();
   const nodes = definition.nodes ?? [];
   const edges: WorkflowEdge[] = definition.edges ?? [];
   const logs: RunLogEntry[] = [];
-  const context = initialContext(input);
+  const context = resume?.context ?? initialContext(input);
 
   if (nodes.length === 0) {
     return {
@@ -475,54 +577,100 @@ export async function runWorkflow(
   }
 
   const nodeById = new Map(nodes.map((node) => [node.id, node]));
+  const known = (ids: string[]) => ids.map((id) => nodeById.get(id)).filter((node): node is WorkflowNode => Boolean(node));
   const incoming = new Set(edges.map((edge) => edge.target));
-  const queue: WorkflowNode[] = nodes.filter((node) => node.data.kind === "trigger" || !incoming.has(node.id));
-  if (queue.length === 0) queue.push(nodes[0]);
+  const start: WorkflowNode[] = resume
+    ? known(resume.queue)
+    : nodes.filter((node) => node.data.kind === "trigger" || !incoming.has(node.id));
+  if (!resume && start.length === 0) start.push(nodes[0]);
 
-  const visited = new Set<string>();
+  const visited = new Set<string>(resume?.visited ?? []);
+  const reached = new Set<string>(visited);
+  const parked: { seconds: number; queue: string[] }[] = [];
   let aiNodesRun = 0;
   let creditsUsed = 0;
   let failed = false;
   let error: string | undefined;
   let steps = 0;
 
-  while (queue.length > 0 && !failed && steps < 100) {
-    steps += 1;
-    const node = queue.shift()!;
-    if (visited.has(node.id)) continue;
-    visited.add(node.id);
+  const fail = (node: WorkflowNode, message: string) => {
+    logs.push(logEntry(node, "failed", message));
+    failed = true;
+    error = message;
+  };
 
-    const result = await executeNode(node, context, { demo, workspaceId, trigger, input });
-    logs.push(result.log);
+  async function drain(queue: WorkflowNode[], seen: Set<string>, insideLoop: boolean) {
+    while (queue.length > 0 && !failed) {
+      const node = queue.shift()!;
+      if (seen.has(node.id)) continue;
+      seen.add(node.id);
+      reached.add(node.id);
 
-    if (result.log.status === "failed") {
-      failed = true;
-      error = result.log.message;
-      break;
+      steps += 1;
+      if (steps > MAX_STEPS) return fail(node, `Stopped after ${MAX_STEPS} steps. Shorten the loop.`);
+      if (node.data.kind === "ai" && !demo && aiNodesRun >= aiBudget) {
+        return fail(node, "Not enough credits for another AI step.");
+      }
+
+      const result = await executeNode(node, context, { demo, workspaceId, workflowId, trigger, input });
+      logs.push(result.log);
+      if (result.log.status === "failed") {
+        failed = true;
+        error = result.log.message;
+        return;
+      }
+      if (node.data.kind === "ai") {
+        aiNodesRun += 1;
+        creditsUsed += CREDIT_COSTS.ai_node_run;
+      }
+
+      let outgoing = edges.filter((edge) => edge.source === node.id);
+      if (node.data.kind === "condition" && result.branch) {
+        const matching = outgoing.filter((edge) => edge.sourceHandle === result.branch);
+        // Condition nodes created before handles were configured fall back to all
+        // outgoing edges so the run can still continue.
+        if (matching.length > 0) outgoing = matching;
+      }
+      const next = known(outgoing.map((edge) => edge.target)).filter((item) => !seen.has(item.id));
+
+      if (result.waitSeconds) {
+        if (insideLoop) return fail(node, `Inside a loop, delays can be ${INLINE_WAIT_SECONDS} seconds at most.`);
+        if (next.length) parked.push({ seconds: result.waitSeconds, queue: next.map((item) => item.id) });
+        continue;
+      }
+
+      if (result.items) {
+        for (let index = 0; index < result.items.length && !failed; index += 1) {
+          context.item = result.items[index];
+          context.index = index;
+          await drain([...next], new Set(seen), true);
+        }
+        // Those steps have had their turn; do not run them again after the loop.
+        reached.forEach((id) => seen.add(id));
+        continue;
+      }
+
+      queue.push(...next);
     }
+  }
 
-    if (node.data.kind === "ai") {
-      aiNodesRun += 1;
-      creditsUsed += CREDIT_COSTS.ai_node_run;
+  await drain(start, visited, false);
+
+  if (!failed && !demo && parked.length && workspaceId && workflowId) {
+    await ensureSchema();
+    for (const wait of parked) {
+      const state: ResumeState = { context, queue: wait.queue, visited: Array.from(visited) };
+      const resumeAt = new Date(Date.now() + wait.seconds * 1000).toISOString().slice(0, 19).replace("T", " ");
+      await requirePool().query(
+        "INSERT INTO workflow_jobs (id, workspace_id, workflow_id, resume_at, state) VALUES (?, ?, ?, ?, ?)",
+        [randomUUID(), workspaceId, workflowId, resumeAt, JSON.stringify(state)],
+      );
     }
-
-    let outgoing = edges.filter((edge) => edge.source === node.id);
-    if (node.data.kind === "condition" && result.branch) {
-      const matching = outgoing.filter((edge) => edge.sourceHandle === result.branch);
-      // Condition nodes created before handles were configured fall back to all
-      // outgoing edges so the run can still continue.
-      if (matching.length > 0) outgoing = matching;
-    }
-
-    outgoing.forEach((edge) => {
-      const next = nodeById.get(edge.target);
-      if (next && !visited.has(next.id)) queue.push(next);
-    });
   }
 
   if (failed) {
     for (const node of nodes) {
-      if (visited.has(node.id)) continue;
+      if (reached.has(node.id)) continue;
       logs.push(logEntry(node, "skipped", "Skipped because an earlier step failed."));
     }
   }

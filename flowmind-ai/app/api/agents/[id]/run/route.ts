@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { demoAgentRun, openAiChat, openAiConfigured } from "@/lib/ai";
+import { runAgent } from "@/lib/agent-tools";
+import { AI_SETUP_HINT, aiConfigured, demoAgentRun } from "@/lib/ai";
 import { checkCredits, consumeCredits } from "@/lib/credits";
 import { demoAgents } from "@/lib/demo-data";
 import { CREDIT_COSTS } from "@/lib/plans";
@@ -63,51 +64,19 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       output = simulated.output;
       steps = simulated.steps;
     } else {
-      if (!openAiConfigured()) {
-        return NextResponse.json(
-          { error: "ai_unavailable", message: "OPENAI_API_KEY is not configured. Nothing ran or was charged." },
-          { status: 503 },
-        );
+      if (!aiConfigured()) {
+        return NextResponse.json({ error: "ai_unavailable", message: `${AI_SETUP_HINT} Nothing ran or was charged.` }, { status: 503 });
       }
-
-      steps = [
-        {
-          label: "Plan",
-          detail: `Loaded the goal and registered tools: ${agent.tools.length ? agent.tools.join(", ") : "none"}.`,
-          status: "success",
-        },
-      ];
-
-      output = await openAiChat({
+      const run = await runAgent({
+        workspaceId: ctx.workspace.id,
+        name: agent.name,
+        goal: agent.goal,
         model: agent.model,
-        temperature: 0.3,
-        maxTokens: 900,
-        messages: [
-          {
-            role: "system",
-            content: [
-              `You are ${agent.name}, an autonomous work agent.`,
-              `Goal: ${agent.goal}`,
-              `Tools configured: ${agent.tools.length ? agent.tools.join(", ") : "none"}.`,
-              "Work through the request step by step. If a tool would be needed but is not actually available through a connected integration, say so explicitly instead of pretending it ran. End with a clear deliverable and next action.",
-            ].join("\n"),
-          },
-          { role: "user", content: input },
-        ],
+        tools: agent.tools as AgentTool[],
+        input,
       });
-
-      steps.push(
-        {
-          label: "Reasoning",
-          detail: `Model ${agent.model} analysed the request against the saved goal.`,
-          status: "success",
-        },
-        {
-          label: "Deliverable",
-          detail: "Produced the final response shown below. Tool execution depends on connected integrations.",
-          status: "success",
-        },
-      );
+      output = run.output;
+      steps = run.steps;
     }
   } catch (error) {
     return NextResponse.json(

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { demoLeadScore, openAiChat, openAiConfigured } from "@/lib/ai";
+import { aiChat, aiConfigured, AI_SETUP_HINT, demoLeadScore } from "@/lib/ai";
 import { checkCredits, consumeCredits } from "@/lib/credits";
 import { demoContacts } from "@/lib/demo-data";
 import { CREDIT_COSTS } from "@/lib/plans";
@@ -47,13 +47,13 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     if (ctx.demo) {
       result = demoLeadScore(contact);
     } else {
-      if (!openAiConfigured()) {
+      if (!aiConfigured()) {
         return NextResponse.json(
-          { error: "ai_unavailable", message: "OPENAI_API_KEY is not configured. Nothing was scored or charged." },
+          { error: "ai_unavailable", message: `${AI_SETUP_HINT} Nothing was scored or charged.` },
           { status: 503 },
         );
       }
-      const text = await openAiChat({
+      const text = await aiChat({
         model: "gpt-4o-mini",
         temperature: 0.2,
         maxTokens: 260,

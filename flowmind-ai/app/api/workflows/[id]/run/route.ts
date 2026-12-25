@@ -67,6 +67,8 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   const result = await runWorkflow(definition, {
     demo: ctx.demo,
     workspaceId: ctx.demo ? undefined : ctx.workspace.id,
+    workflowId: workflow?.id,
+    aiBudget: preflight.remaining === null ? undefined : Math.floor(preflight.remaining / CREDIT_COSTS.ai_node_run),
     trigger: parsed.data.trigger ?? "manual",
   });
 

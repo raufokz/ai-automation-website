@@ -11,7 +11,7 @@ const steps = [
     icon: PlugZap,
     title: "Connect your stack",
     description:
-      "Add your OpenAI key, connect Brevo or Gmail for email, and Stripe for billing. Webhooks and HTTP requests link everything else.",
+      "Add a free Groq or Gemini key, connect any mailbox for email, and Stripe for billing. Webhooks and HTTP requests link everything else.",
     detail: "~3 minutes",
   },
   {

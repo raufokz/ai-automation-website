@@ -18,7 +18,8 @@ export const dynamic = "force-dynamic";
  * The page resolves secrets and usage on the server. The browser only receives
  * the account summary (booleans for saved secrets), never the credentials.
  */
-export default async function ToolsPage() {
+export default async function ToolsPage(props: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab } = await props.searchParams;
   const ctx = await getWorkspaceContext();
   const plan = planFor(ctx.workspace.planId);
 
@@ -31,6 +32,7 @@ export default async function ToolsPage() {
 
   return (
     <ToolsHub
+      initialTab={["seo", "email", "media", "repos"].includes(tab ?? "") ? tab! : "seo"}
       demo={ctx.demo}
       role={ctx.role}
       planId={ctx.workspace.planId}

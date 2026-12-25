@@ -352,7 +352,7 @@ export function EmailCampaigns({
       });
       if (demo) {
         toast.info("Demo send simulated", {
-          description: "No email left AI Automation. Add BREVO_API_KEY and BREVO_SENDER_EMAIL for live delivery.",
+          description: "No email left AI Automation. Connect a database and a sender account for live delivery.",
         });
       }
     } catch (error) {
@@ -578,7 +578,7 @@ export function EmailCampaigns({
 
           {demo && (
             <p className="text-[10px] text-muted-foreground">
-              Demo mode: campaigns are stored in this browser and sends are simulated. Add Brevo credentials and connect MySQL to
+              Demo mode: campaigns are stored in this browser and sends are simulated. Connect MySQL and a sender account to
               deliver live email.
             </p>
           )}
@@ -1110,7 +1110,7 @@ export function EmailCampaigns({
               <div className="rounded-xl border border-amber-400/15 bg-amber-500/[0.05] p-3 text-[10px] leading-relaxed text-amber-700/80">
                 <p className="font-medium text-amber-700">Demo delivery is simulated</p>
                 <p className="mt-1">
-                  The campaign status and recipients update locally, but no email is sent. Configure Brevo to deliver for real.
+                  The campaign status and recipients update locally, but no email is sent. Connect a sender account to deliver for real.
                 </p>
               </div>
             )}

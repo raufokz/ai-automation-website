@@ -1,7 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import { openAiChat, type ChatTurn } from "./ai";
+import { aiChat, type ChatTurn } from "./ai";
 import { createDbClient } from "./db/client";
 import { retrieve, type KnowledgeDocument } from "./retrieval";
 
@@ -51,7 +51,7 @@ export async function answerChatbot({
     { role: "user", content: message },
   ];
 
-  const reply = await openAiChat({ messages, model: bot.model, temperature: bot.temperature, maxTokens: 700 });
+  const reply = await aiChat({ messages, model: bot.model, temperature: bot.temperature, maxTokens: 700 });
   return { reply, sources };
 }
 

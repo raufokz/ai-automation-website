@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import type { RowDataPacket } from "mysql2";
+import type { ResultSetHeader, RowDataPacket } from "mysql2";
+import { ensureSchema } from "@/lib/db/migrate";
 import { lastCronMatch } from "@/lib/cron-expression";
 import { mapWorkflow } from "@/lib/data";
 import { isDbConfigured } from "@/lib/db/config";
@@ -80,6 +81,47 @@ export async function GET(request: Request) {
     } catch {
       results.push({ id: String(row.id), status: "error" });
     }
+  }
+
+  // Runs that were parked at a delay step and are now due.
+  await ensureSchema();
+  const [jobs] = await pool.query<RowDataPacket[]>(
+    "SELECT id, workspace_id, workflow_id, state FROM workflow_jobs WHERE status = 'waiting' AND resume_at <= UTC_TIMESTAMP() ORDER BY resume_at LIMIT 25",
+  );
+  for (const job of jobs) {
+    // Claim first, so overlapping cron calls cannot run the same job twice.
+    const [claim] = await pool.query<ResultSetHeader>(
+      "UPDATE workflow_jobs SET status = 'running' WHERE id = ? AND status = 'waiting'",
+      [job.id],
+    );
+    if (!claim.affectedRows) continue;
+
+    let status = "done";
+    try {
+      const [found] = await pool.query<RowDataPacket[]>(
+        `SELECT id, name, description, status, definition, run_count, success_rate, credits_used, updated_at
+           FROM workflows WHERE id = ? AND workspace_id = ?`,
+        [job.workflow_id, job.workspace_id],
+      );
+      // A paused workflow drops its waiting runs.
+      if (found[0] && found[0].status !== "paused") {
+        const workflow = mapWorkflow({
+          ...found[0],
+          definition: typeof found[0].definition === "string" ? JSON.parse(found[0].definition) : found[0].definition,
+        });
+        const outcome = await runTriggeredWorkflow({
+          workspaceId: String(job.workspace_id),
+          workflow,
+          trigger: "delay",
+          resume: JSON.parse(String(job.state)),
+        });
+        results.push({ id: workflow.id, status: outcome.ran ? outcome.status : outcome.reason });
+      }
+    } catch {
+      status = "failed";
+      results.push({ id: String(job.workflow_id), status: "error" });
+    }
+    await pool.query("UPDATE workflow_jobs SET status = ? WHERE id = ?", [status, job.id]);
   }
 
   return NextResponse.json({ ran: results.length, results });

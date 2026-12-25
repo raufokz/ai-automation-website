@@ -2,12 +2,14 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import type { RowDataPacket } from "mysql2";
 import { z } from "zod";
-import { openAiConfigured } from "@/lib/ai";
+import { aiConfigured } from "@/lib/ai";
 import { answerChatbot, persistConversation } from "@/lib/chatbot";
 import { isDbConfigured } from "@/lib/db/config";
 import { consumeCreditsTx } from "@/lib/db/credits";
+import { ensureSchema } from "@/lib/db/migrate";
 import { requirePool } from "@/lib/db/pool";
 import { CREDIT_COSTS } from "@/lib/plans";
+import { addVisitorMessage, askForHuman, visitorThread } from "@/lib/inbox";
 import { callerIp, rateLimited } from "@/lib/rate-limit";
 
 /**
@@ -73,12 +75,26 @@ export function OPTIONS() {
   return new Response(null, { status: 204, headers: CORS });
 }
 
-export async function GET(_request: Request, props: { params: Promise<{ key: string }> }) {
+export async function GET(request: Request, props: { params: Promise<{ key: string }> }) {
   const params = await props.params;
   const bot = await findLiveBot(params.key);
   if (!bot) return reply({ error: "not_found", message: "This assistant is not available." }, 404);
+
+  // The widget polls with its conversation id to pick up replies from a person.
+  const conversationId = new URL(request.url).searchParams.get("conversationId");
+  if (conversationId) {
+    await ensureSchema();
+    const thread = await visitorThread(bot.workspace_id, bot.id, conversationId);
+    return reply(thread ?? { handoff: false, messages: [] });
+  }
   return reply({ name: bot.name });
 }
+
+const humanSchema = z.object({
+  action: z.literal("human"),
+  conversationId: z.string().max(80).optional().nullable(),
+  email: z.string().trim().toLowerCase().email().max(255).optional().or(z.literal("")),
+});
 
 export async function POST(request: Request, props: { params: Promise<{ key: string }> }) {
   const params = await props.params;
@@ -92,12 +108,39 @@ export async function POST(request: Request, props: { params: Promise<{ key: str
   const bot = await findLiveBot(params.key);
   if (!bot) return reply({ error: "not_found", message: "This assistant is not available." }, 404);
 
-  const parsed = messageSchema.safeParse(await request.json().catch(() => null));
+  const body = await request.json().catch(() => null);
+  await ensureSchema();
+
+  const human = humanSchema.safeParse(body);
+  if (human.success) {
+    // Each new request emails the owner, so these are limited far more tightly.
+    if (rateLimited(`handoff:${params.key}:${callerIp(request)}`, 3, 600) || rateLimited(`handoff:${params.key}`, 20, 3600)) {
+      return reply({ error: "rate_limited", message: "Please wait a few minutes before asking again." }, 429);
+    }
+    const conversationId = await askForHuman({
+      workspaceId: bot.workspace_id,
+      chatbotId: bot.id,
+      botName: bot.name,
+      conversationId: human.data.conversationId ?? null,
+      email: human.data.email || "",
+    });
+    return reply({ handoff: true, conversationId });
+  }
+
+  const parsed = messageSchema.safeParse(body);
   if (!parsed.success) return reply({ error: "invalid_message", message: "Type a shorter, non-empty message." }, 400);
+
+  // Once a person has taken over, the bot stays quiet and nothing is charged.
+  if (
+    parsed.data.conversationId &&
+    (await addVisitorMessage(bot.workspace_id, bot.id, parsed.data.conversationId, parsed.data.message))
+  ) {
+    return reply({ handoff: true, conversationId: parsed.data.conversationId });
+  }
 
   // Visitors never see why the owner's side is not ready.
   const unavailable = { error: "unavailable", message: "The assistant is not available right now." };
-  if (!openAiConfigured()) return reply(unavailable, 503);
+  if (!aiConfigured()) return reply(unavailable, 503);
 
   const cost = CREDIT_COSTS.chatbot_message;
   const balance = await consumeCreditsTx(bot.workspace_id, 0, "chatbot_message");

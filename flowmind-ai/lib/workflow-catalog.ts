@@ -6,6 +6,7 @@ import {
   GitBranch,
   Globe,
   Inbox,
+  ListChecks,
   Mail,
   MessageSquare,
   RefreshCw,
@@ -89,7 +90,7 @@ export const NODE_CATEGORIES: NodeCategory[] = [
         label: "Send email",
         description: "Send a transactional or sequence email",
         icon: Send,
-        config: { template: "Welcome email", from: "hello@company.com", to: "{{contact.email}}" },
+        config: { template: "Welcome email", message: "Hi {{contact.name}}, thanks for getting in touch.", to: "{{contact.email}}" },
         credits: 0,
       },
       {
@@ -98,7 +99,7 @@ export const NODE_CATEGORIES: NodeCategory[] = [
         label: "Update Google Sheet",
         description: "Append or update a row in a spreadsheet",
         icon: Sheet,
-        config: { spreadsheet: "Leads 2026", sheet: "Inbound", operation: "append" },
+        config: { spreadsheet: "Leads", sheet: "Sheet1", operation: "append", scriptUrl: "" },
         credits: 0,
       },
       {
@@ -108,6 +109,24 @@ export const NODE_CATEGORIES: NodeCategory[] = [
         description: "Create or update a contact in your pipeline",
         icon: Database,
         config: { pipeline: "New", owner: "round_robin", email: "{{contact.email}}" },
+        credits: 0,
+      },
+      {
+        kind: "action",
+        subtype: "slack_message",
+        label: "Slack message",
+        description: "Post to a channel with a free incoming webhook",
+        icon: MessageSquare,
+        config: { webhookUrl: "", message: "New lead: {{contact.email}}" },
+        credits: 0,
+      },
+      {
+        kind: "action",
+        subtype: "create_task",
+        label: "Create task",
+        description: "Add a task to your Projects board",
+        icon: ListChecks,
+        config: { title: "Follow up with {{contact.name}}", description: "" },
         credits: 0,
       },
       {
@@ -128,11 +147,11 @@ export const NODE_CATEGORIES: NodeCategory[] = [
       {
         kind: "ai",
         subtype: "gpt_prompt",
-        label: "GPT prompt",
+        label: "AI prompt",
         description: "Generate, classify or extract with an LLM",
         icon: Sparkles,
         config: {
-          model: "gpt-4o-mini",
+          model: "auto",
           prompt:
             "You are an expert assistant. Analyze the input and return a concise, structured result.",
           temperature: 0.3,

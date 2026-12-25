@@ -115,7 +115,7 @@ export function ChatbotList({
   const [description, setDescription] = useState(PRESETS[0].description);
   const [personality, setPersonality] = useState(PRESETS[0].personality);
   const [systemPrompt, setSystemPrompt] = useState(PRESETS[0].systemPrompt);
-  const [model, setModel] = useState("gpt-4o-mini");
+  const [model, setModel] = useState("auto");
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
@@ -534,6 +534,7 @@ export function ChatbotList({
                 onChange={(event) => setModel(event.target.value)}
                 className="h-10 w-full rounded-lg border border-black/[0.08] bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               >
+                <option value="auto">Automatic · free Groq or Gemini</option>
                 <option value="gpt-4o-mini">GPT-4o mini · fast + cheap</option>
                 <option value="gpt-4o">GPT-4o · most capable</option>
                 <option value="gpt-4.1-mini">GPT-4.1 mini · balanced</option>

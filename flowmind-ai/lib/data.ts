@@ -11,7 +11,6 @@ import {
   demoChatbots,
   demoContacts,
   demoEmailLists,
-  demoIntegrations,
   demoMembers,
   demoStats,
   demoWorkflows,
@@ -27,7 +26,6 @@ import type {
   Contact,
   DailyUsage,
   EmailList,
-  Integration,
   Workflow,
   WorkspaceContext,
 } from "./types";
@@ -527,27 +525,6 @@ export async function getAgentTasks(ctx: WorkspaceContext, agentId?: string): Pr
 
 /* ------------------------------------------------------------------ */
 /* Integrations                                                        */
-/* ------------------------------------------------------------------ */
-
-export async function getIntegrations(ctx: WorkspaceContext): Promise<Integration[]> {
-  if (ctx.demo) return demoIntegrations;
-  const db = client(ctx);
-  if (!db) return [];
-  const { data } = await db
-    .from("integrations")
-    .select("id, provider, status, account_label, connected_at")
-    .eq("workspace_id", ctx.workspace.id);
-  return (data ?? []).map((row: any) => ({
-    id: row.id,
-    provider: row.provider,
-    status: row.status ?? "disconnected",
-    accountLabel: row.account_label,
-    connectedAt: row.connected_at,
-  }));
-}
-
-/* ------------------------------------------------------------------ */
-/* Analytics                                                           */
 /* ------------------------------------------------------------------ */
 
 export async function getAnalytics(ctx: WorkspaceContext): Promise<AnalyticsData> {

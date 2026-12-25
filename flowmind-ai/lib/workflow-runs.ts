@@ -8,7 +8,7 @@ import { consumeCreditsTx } from "./db/credits";
 import { requirePool } from "./db/pool";
 import { CREDIT_COSTS } from "./plans";
 import { rateLimited } from "./rate-limit";
-import { runWorkflow } from "./run-workflow";
+import { runWorkflow, type ResumeState } from "./run-workflow";
 import type { RunLogEntry, Workflow } from "./types";
 
 /** Recording workflow runs, shared by manual, webhook and scheduled runs. */
@@ -82,22 +82,34 @@ export async function runTriggeredWorkflow({
   workflow,
   trigger,
   input,
+  resume,
 }: {
   workspaceId: string;
   workflow: Workflow;
   trigger: string;
   input?: Record<string, unknown>;
+  resume?: ResumeState;
 }): Promise<{ ran: false; reason: string } | { ran: true; runId: string; status: "success" | "failed" }> {
   const aiNodes = workflow.definition.nodes.filter((node) => node.data.kind === "ai").length;
   const required = aiNodes * CREDIT_COSTS.ai_node_run;
+  let aiBudget = Infinity;
   if (required > 0) {
     const balance = await consumeCreditsTx(workspaceId, 0, "ai_node_run");
     if (!balance.ok || (balance.remaining !== null && balance.remaining < required)) {
       return { ran: false, reason: "credits_exhausted" };
     }
+    if (balance.remaining !== null) aiBudget = Math.floor(balance.remaining / CREDIT_COSTS.ai_node_run);
   }
 
-  const result = await runWorkflow(workflow.definition, { demo: false, workspaceId, trigger, input });
+  const result = await runWorkflow(workflow.definition, {
+    demo: false,
+    workspaceId,
+    workflowId: workflow.id,
+    trigger,
+    input,
+    resume,
+    aiBudget,
+  });
   const runId = randomUUID();
 
   if (result.creditsUsed > 0) {

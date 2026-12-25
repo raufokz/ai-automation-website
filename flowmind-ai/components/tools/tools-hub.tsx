@@ -17,6 +17,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmailPanel } from "@/components/tools/email-panel";
+import { KeywordTools } from "@/components/tools/keyword-tools";
 import { RepoGrid } from "@/components/tools/repo-grid";
 import { SeoPanel } from "@/components/tools/seo-panel";
 import { TOOL_PRICING } from "@/lib/tools-catalog";
@@ -28,6 +29,7 @@ import type {
 import { cn, formatNumber } from "@/lib/utils";
 
 interface ToolsHubProps {
+  initialTab: string;
   demo: boolean;
   role: string;
   planId: string;
@@ -145,6 +147,7 @@ function PricingStrip({ planId }: { planId: string }) {
 }
 
 export function ToolsHub({
+  initialTab,
   demo,
   role,
   planId,
@@ -213,7 +216,7 @@ export function ToolsHub({
         />
       </div>
 
-      <Tabs defaultValue="seo" className="space-y-4">
+      <Tabs key={initialTab} defaultValue={initialTab} className="space-y-4">
         <TabsList className="grid w-full grid-cols-2 gap-1 sm:inline-flex sm:w-auto">
           <TabsTrigger value="seo">
             <Search /> SEO Audit
@@ -231,6 +234,7 @@ export function ToolsHub({
 
         <TabsContent value="seo" className="mt-0">
           <SeoPanel demo={demo} creditCost={3} remaining={credits.remaining} recent={seoRuns} />
+          <KeywordTools />
         </TabsContent>
 
         <TabsContent value="email" className="mt-0">
@@ -265,7 +269,7 @@ export function ToolsHub({
                 <CardTitle className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-[#5f5fd0]" /> Native AI that already works
                 </CardTitle>
-                <CardDescription>OpenAI-powered features in the rest of the dashboard.</CardDescription>
+                <CardDescription>AI features in the rest of the dashboard.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-2">
                 {[
@@ -284,8 +288,8 @@ export function ToolsHub({
                   </Link>
                 ))}
                 <p className="pt-1 text-[11px] text-muted-foreground">
-                  Requires OPENAI_API_KEY in .env.local. Without it, AI actions fail honestly and are
-                  never charged.
+                  Needs a free GROQ_API_KEY or GEMINI_API_KEY in the environment. Without one, AI actions
+                  say so and are never charged.
                 </p>
               </CardContent>
             </Card>
