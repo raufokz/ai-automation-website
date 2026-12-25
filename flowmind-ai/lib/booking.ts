@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { RowDataPacket } from "mysql2";
 import { ensureSchema } from "./db/migrate";
+import { ownerEmails } from "./notify";
 import { requirePool } from "./db/pool";
 import { workspaceSender } from "./system-mail";
 import { zonedToUtc, dateInZone, type Availability } from "./timezone";
@@ -160,15 +161,6 @@ export async function createBooking(
   } finally {
     connection.release();
   }
-}
-
-async function ownerEmails(workspaceId: string) {
-  const [rows] = await requirePool().query<RowDataPacket[]>(
-    `SELECT u.email FROM members m JOIN users u ON u.id = m.user_id
-      WHERE m.workspace_id = ? AND m.role = 'owner' AND m.status = 'active' LIMIT 3`,
-    [workspaceId],
-  );
-  return rows.map((row) => String(row.email));
 }
 
 /** Put the guest in the CRM and email both sides. Failures here never undo the booking. */

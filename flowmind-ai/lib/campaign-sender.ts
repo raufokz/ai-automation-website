@@ -6,6 +6,7 @@ import { demoContacts, demoEmailLists } from "./demo-data";
 import { createDbClient } from "./db/client";
 import { ensureSchema } from "./db/migrate";
 import { requirePool } from "./db/pool";
+import { notifyOwners } from "./notify";
 import { NO_SENDER_HINT, workspaceSender, type Sender } from "./system-mail";
 import { addTracking } from "./tracking";
 import type { Campaign, WorkspaceContext } from "./types";
@@ -164,6 +165,15 @@ export async function deliverCampaign(ctx: WorkspaceContext, campaign: Campaign)
       })
       .eq("workspace_id", ctx.workspace.id)
       .eq("id", campaign.id);
+
+    if (sent > 0 && remaining === 0) {
+      void notifyOwners(
+        ctx.workspace.id,
+        "campaign_reports",
+        `Campaign sent: ${campaign.subject}`,
+        `${delivered} recipient${delivered === 1 ? "" : "s"} in total. Last batch: ${sent} sent, ${failed} failed.`,
+      );
+    }
 
     return {
       ok: sent > 0 || (batch.length === 0 && history.size > 0),

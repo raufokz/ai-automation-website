@@ -8,6 +8,7 @@ import { agentRunSchema, firstIssue } from "@/lib/schemas";
 import { createDbClient } from "@/lib/db/client";
 import { getWorkspaceContext } from "@/lib/workspace";
 import type { Agent, AgentTask, AgentTool } from "@/lib/types";
+import { notifyOwners } from "@/lib/notify";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -134,6 +135,10 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
           .eq("id", params.id);
       }
     }
+  }
+
+  if (!ctx.demo) {
+    void notifyOwners(ctx.workspace.id, "agent_tasks", `${agent.name} finished a task`, `Task: ${input}\n\n${output}`);
   }
 
   return NextResponse.json({

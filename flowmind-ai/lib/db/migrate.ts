@@ -140,6 +140,125 @@ const TABLES = [
     ${WORKSPACE_FK("workflow_jobs")},
     CONSTRAINT workflow_jobs_workflow_fk FOREIGN KEY (workflow_id) REFERENCES workflows (id) ON DELETE CASCADE
   ) ${OPTIONS}`,
+  `CREATE TABLE IF NOT EXISTS chat_threads (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    workspace_id CHAR(36) NOT NULL,
+    user_id CHAR(36) NOT NULL,
+    title VARCHAR(160) NOT NULL,
+    updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    KEY chat_threads_user_idx (workspace_id, user_id, updated_at),
+    ${WORKSPACE_FK("chat_threads")}
+  ) ${OPTIONS}`,
+  `CREATE TABLE IF NOT EXISTS chat_turns (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    workspace_id CHAR(36) NOT NULL,
+    thread_id CHAR(36) NOT NULL,
+    role VARCHAR(10) NOT NULL,
+    content MEDIUMTEXT NOT NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    KEY chat_turns_thread_idx (thread_id, created_at),
+    ${WORKSPACE_FK("chat_turns")},
+    CONSTRAINT chat_turns_thread_fk FOREIGN KEY (thread_id) REFERENCES chat_threads (id) ON DELETE CASCADE
+  ) ${OPTIONS}`,
+  `CREATE TABLE IF NOT EXISTS forms (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    workspace_id CHAR(36) NOT NULL,
+    slug VARCHAR(80) NOT NULL,
+    title VARCHAR(160) NOT NULL,
+    description TEXT NOT NULL,
+    fields LONGTEXT NOT NULL,
+    thanks VARCHAR(500) NOT NULL,
+    add_to_crm TINYINT(1) NOT NULL DEFAULT 1,
+    notify TINYINT(1) NOT NULL DEFAULT 1,
+    workflow_id CHAR(36) NULL,
+    active TINYINT(1) NOT NULL DEFAULT 1,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY forms_slug_unique (slug),
+    KEY forms_workspace_idx (workspace_id, created_at),
+    ${WORKSPACE_FK("forms")}
+  ) ${OPTIONS}`,
+  `CREATE TABLE IF NOT EXISTS form_responses (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    workspace_id CHAR(36) NOT NULL,
+    form_id CHAR(36) NOT NULL,
+    data LONGTEXT NOT NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    KEY form_responses_form_idx (form_id, created_at),
+    ${WORKSPACE_FK("form_responses")},
+    CONSTRAINT form_responses_form_fk FOREIGN KEY (form_id) REFERENCES forms (id) ON DELETE CASCADE
+  ) ${OPTIONS}`,
+  `CREATE TABLE IF NOT EXISTS data_tables (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    workspace_id CHAR(36) NOT NULL,
+    name VARCHAR(120) NOT NULL,
+    columns_json LONGTEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY data_tables_workspace_idx (workspace_id, created_at),
+    ${WORKSPACE_FK("data_tables")}
+  ) ${OPTIONS}`,
+  `CREATE TABLE IF NOT EXISTS data_rows (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    workspace_id CHAR(36) NOT NULL,
+    table_id CHAR(36) NOT NULL,
+    cells LONGTEXT NOT NULL,
+    position BIGINT NOT NULL,
+    KEY data_rows_table_idx (table_id, position),
+    ${WORKSPACE_FK("data_rows")},
+    CONSTRAINT data_rows_table_fk FOREIGN KEY (table_id) REFERENCES data_tables (id) ON DELETE CASCADE
+  ) ${OPTIONS}`,
+  `CREATE TABLE IF NOT EXISTS sites (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    workspace_id CHAR(36) NOT NULL,
+    name VARCHAR(120) NOT NULL,
+    domain VARCHAR(190) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY sites_workspace_idx (workspace_id, created_at),
+    ${WORKSPACE_FK("sites")}
+  ) ${OPTIONS}`,
+  `CREATE TABLE IF NOT EXISTS page_views (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    workspace_id CHAR(36) NOT NULL,
+    site_id CHAR(36) NOT NULL,
+    path VARCHAR(400) NOT NULL,
+    referrer VARCHAR(190) NOT NULL DEFAULT '',
+    visitor CHAR(32) NOT NULL,
+    device VARCHAR(8) NOT NULL,
+    event VARCHAR(80) NOT NULL DEFAULT '',
+    created_at DATETIME NOT NULL,
+    KEY page_views_site_idx (site_id, created_at),
+    ${WORKSPACE_FK("page_views")},
+    CONSTRAINT page_views_site_fk FOREIGN KEY (site_id) REFERENCES sites (id) ON DELETE CASCADE
+  ) ${OPTIONS}`,
+  `CREATE TABLE IF NOT EXISTS sign_requests (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    workspace_id CHAR(36) NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    body MEDIUMTEXT NOT NULL,
+    body_hash CHAR(64) NOT NULL,
+    sender_name VARCHAR(160) NOT NULL,
+    sender_email VARCHAR(255) NOT NULL,
+    signer_name VARCHAR(160) NOT NULL,
+    signer_email VARCHAR(255) NOT NULL,
+    token CHAR(48) NOT NULL,
+    status VARCHAR(10) NOT NULL DEFAULT 'sent',
+    signed_name VARCHAR(160) NULL,
+    signature MEDIUMTEXT NULL,
+    signed_at DATETIME NULL,
+    signed_ip VARCHAR(64) NULL,
+    signed_agent VARCHAR(300) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY sign_requests_token_unique (token),
+    KEY sign_requests_workspace_idx (workspace_id, created_at),
+    ${WORKSPACE_FK("sign_requests")}
+  ) ${OPTIONS}`,
+  `CREATE TABLE IF NOT EXISTS notification_prefs (
+    workspace_id CHAR(36) NOT NULL,
+    pref VARCHAR(32) NOT NULL,
+    enabled TINYINT(1) NOT NULL,
+    sent_at DATETIME NULL,
+    PRIMARY KEY (workspace_id, pref),
+    ${WORKSPACE_FK("notification_prefs")}
+  ) ${OPTIONS}`,
 ];
 
 const COLUMNS: [table: string, column: string, definition: string][] = [

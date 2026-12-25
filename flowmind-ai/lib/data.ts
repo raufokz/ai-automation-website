@@ -30,6 +30,9 @@ import type {
   WorkspaceContext,
 } from "./types";
 import { demoUsageSeries } from "./demo-data";
+import type { RowDataPacket } from "mysql2";
+import { ensureSchema } from "./db/migrate";
+import { requirePool } from "./db/pool";
 
 /**
  * Data access layer used by Server Components.
@@ -141,7 +144,7 @@ export async function getDashboardData(ctx: WorkspaceContext): Promise<Dashboard
       chatbotMessages: messagesResult.count ?? 0,
       emailsSent: sendsResult.count ?? 0,
       emailsThisMonth: monthSendsResult.count ?? 0,
-      openRate: 0,
+      openRate: await emailOpenRate(ws),
       runs: workflows.reduce((sum, workflow) => sum + workflow.runCount, 0),
     };
 
@@ -178,6 +181,30 @@ function planLimitFor(ctx: WorkspaceContext) {
 }
 
 /** Messages, emails and workflow runs of the last 14 days, one row per event. */
+async function emailOpenRate(workspaceId: string) {
+  try {
+    await ensureSchema();
+    const [rows] = await requirePool().query<RowDataPacket[]>(
+      "SELECT COUNT(*) AS sent, COUNT(opened_at) AS opened FROM email_sends WHERE workspace_id = ? AND status = 'sent'",
+      [workspaceId],
+    );
+    const sent = Number(rows[0]?.sent ?? 0);
+    return sent ? Math.round((Number(rows[0].opened) / sent) * 1000) / 10 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** A real workspace that cannot be read shows nothing, never sample numbers. */
+function emptyAnalytics(): AnalyticsData {
+  return {
+    usage: demoUsageSeries.map((day) => ({ ...day, credits: 0, messages: 0, emails: 0, runs: 0 })),
+    topWorkflows: [],
+    creditBreakdown: [],
+    totals: { credits: 0, messages: 0, emails: 0, runs: 0 },
+  };
+}
+
 async function recentEvents(db: NonNullable<ReturnType<typeof createDbClient>>, workspaceId: string) {
   const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
   const [messages, emails, runs] = await Promise.all([
@@ -530,11 +557,11 @@ export async function getAgentTasks(ctx: WorkspaceContext, agentId?: string): Pr
 export async function getAnalytics(ctx: WorkspaceContext): Promise<AnalyticsData> {
   if (ctx.demo) return demoAnalytics;
   const db = client(ctx);
-  if (!db) return demoAnalytics;
+  if (!db) return emptyAnalytics();
 
   try {
     const ws = ctx.workspace.id;
-    const [workflows, ledger, agents] = await Promise.all([
+    const [workflows, ledger] = await Promise.all([
       db
         .from("workflows")
         .select("id, name, run_count, success_rate, credits_used")
@@ -546,12 +573,10 @@ export async function getAnalytics(ctx: WorkspaceContext): Promise<AnalyticsData
         .select("amount, reason, created_at")
         .eq("workspace_id", ws)
         .gte("created_at", new Date(Date.now() - 14 * 86_400_000).toISOString()),
-      db.from("agents").select("credits_used").eq("workspace_id", ws),
     ]);
 
     const usage = buildUsage(ledger.data ?? [], await recentEvents(db, ws));
     const totalCredits = usage.reduce((sum, day) => sum + day.credits, 0);
-    const agentCredits = (agents.data ?? []).reduce((sum: number, row: any) => sum + (row.credits_used ?? 0), 0);
 
     const breakdownMap = new Map<string, number>();
     (ledger.data ?? []).forEach((row: any) => {
@@ -577,10 +602,7 @@ export async function getAnalytics(ctx: WorkspaceContext): Promise<AnalyticsData
     return {
       usage,
       topWorkflows,
-      creditBreakdown:
-        creditBreakdown.length > 0
-          ? creditBreakdown
-          : [{ name: "AI workflow nodes", value: Math.max(0, agentCredits), color: "#818cf8" }],
+      creditBreakdown,
       totals: {
         credits: totalCredits,
         messages: usage.reduce((sum, day) => sum + day.messages, 0),
@@ -589,7 +611,7 @@ export async function getAnalytics(ctx: WorkspaceContext): Promise<AnalyticsData
       },
     };
   } catch {
-    return demoAnalytics;
+    return emptyAnalytics();
   }
 }
 

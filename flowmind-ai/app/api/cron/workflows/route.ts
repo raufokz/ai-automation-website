@@ -4,6 +4,7 @@ import { ensureSchema } from "@/lib/db/migrate";
 import { lastCronMatch } from "@/lib/cron-expression";
 import { mapWorkflow } from "@/lib/data";
 import { isDbConfigured } from "@/lib/db/config";
+import { sendWeeklyDigests } from "@/lib/notify";
 import { requirePool } from "@/lib/db/pool";
 import { runTriggeredWorkflow } from "@/lib/workflow-runs";
 
@@ -124,5 +125,9 @@ export async function GET(request: Request) {
     await pool.query("UPDATE workflow_jobs SET status = ? WHERE id = ?", [status, job.id]);
   }
 
-  return NextResponse.json({ ran: results.length, results });
+  // Housekeeping that shares this schedule.
+  const digests = await sendWeeklyDigests(now).catch(() => 0);
+  await pool.query("DELETE FROM page_views WHERE created_at < UTC_TIMESTAMP() - INTERVAL 180 DAY LIMIT 2000").catch(() => {});
+
+  return NextResponse.json({ ran: results.length, results, digests });
 }

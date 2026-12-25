@@ -50,6 +50,20 @@ function nowUtc() {
   );
 }
 
+/** One email as this month's spend passes 80% and again at 100%. */
+function warnAtThreshold(workspaceId: string, before: number, after: number, limit: number) {
+  const crossed = [1, 0.8].find((share) => before < limit * share && after >= limit * share);
+  if (!crossed) return;
+  void import("../notify").then(({ notifyOwners }) =>
+    notifyOwners(
+      workspaceId,
+      "credits",
+      crossed === 1 ? "Your AI credits are used up" : "80% of your AI credits are used",
+      `${after} of ${limit} credits have been used this month.`,
+    ),
+  );
+}
+
 export async function consumeCreditsTx(
   workspaceId: string,
   amount: number,
@@ -130,6 +144,7 @@ export async function consumeCreditsTx(
     );
 
     await connection.commit();
+    if (limit !== null) warnAtThreshold(workspaceId, used, used + amount, limit);
     return { ok: true, remaining: limit === null ? null : Math.max(0, limit - used - amount) };
   } catch (error) {
     try {

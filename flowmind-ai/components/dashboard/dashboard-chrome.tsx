@@ -10,6 +10,10 @@ import {
   BrainCircuit,
   CalendarDays,
   Clapperboard,
+  ClipboardList,
+  Globe,
+  PenLine,
+  Table2,
   FileText,
   KanbanSquare,
   MessagesSquare,
@@ -53,24 +57,50 @@ import type { WorkspaceContext } from "@/lib/types";
 
 export type DashboardCtx = WorkspaceContext;
 
-const nav = [
-  { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Workflows", href: "/dashboard/workflows", icon: Workflow },
-  { label: "AI Chatbots", href: "/dashboard/chatbots", icon: Bot },
-  { label: "Inbox", href: "/dashboard/inbox", icon: MessagesSquare },
-  { label: "Email", href: "/dashboard/email", icon: Mail },
-  { label: "CRM", href: "/dashboard/crm", icon: Users },
-  { label: "AI Agents", href: "/dashboard/agents", icon: BrainCircuit },
-  { label: "Projects", href: "/dashboard/projects", icon: KanbanSquare },
-  { label: "Docs", href: "/dashboard/docs", icon: FileText },
-  { label: "Bookings", href: "/dashboard/bookings", icon: CalendarDays },
-  { label: "Studio", href: "/dashboard/studio", icon: Clapperboard },
-  { label: "Tools Hub", href: "/dashboard/tools", icon: Wrench },
-  { label: "Analytics", href: "/dashboard/analytics", icon: BarChart3 },
-  { label: "Integrations", href: "/dashboard/integrations", icon: Plug },
-  { label: "Billing", href: "/dashboard/billing", icon: CreditCard },
-  { label: "Settings", href: "/dashboard/settings", icon: Settings },
+const sections = [
+  {
+    title: "Automate",
+    items: [
+      { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
+      { label: "Workflows", href: "/dashboard/workflows", icon: Workflow },
+      { label: "AI Agents", href: "/dashboard/agents", icon: BrainCircuit },
+      { label: "AI Chat", href: "/dashboard/chat", icon: Sparkles },
+    ],
+  },
+  {
+    title: "Customers",
+    items: [
+      { label: "AI Chatbots", href: "/dashboard/chatbots", icon: Bot },
+      { label: "Inbox", href: "/dashboard/inbox", icon: MessagesSquare },
+      { label: "CRM", href: "/dashboard/crm", icon: Users },
+      { label: "Email", href: "/dashboard/email", icon: Mail },
+      { label: "Forms", href: "/dashboard/forms", icon: ClipboardList },
+      { label: "Bookings", href: "/dashboard/bookings", icon: CalendarDays },
+    ],
+  },
+  {
+    title: "Work",
+    items: [
+      { label: "Projects", href: "/dashboard/projects", icon: KanbanSquare },
+      { label: "Docs", href: "/dashboard/docs", icon: FileText },
+      { label: "Tables", href: "/dashboard/tables", icon: Table2 },
+      { label: "E-Sign", href: "/dashboard/sign", icon: PenLine },
+      { label: "Studio", href: "/dashboard/studio", icon: Clapperboard },
+    ],
+  },
+  {
+    title: "Grow and manage",
+    items: [
+      { label: "Tools Hub", href: "/dashboard/tools", icon: Wrench },
+      { label: "Website analytics", href: "/dashboard/web-analytics", icon: Globe },
+      { label: "Analytics", href: "/dashboard/analytics", icon: BarChart3 },
+      { label: "Integrations", href: "/dashboard/integrations", icon: Plug },
+      { label: "Billing", href: "/dashboard/billing", icon: CreditCard },
+      { label: "Settings", href: "/dashboard/settings", icon: Settings },
+    ],
+  },
 ];
+const nav = sections.flatMap((section) => section.items);
 
 function isActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === "/dashboard";
@@ -240,31 +270,30 @@ export function DashboardChrome({
       </div>
 
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4 scrollbar-thin" aria-label="Dashboard">
-        <p className="px-2 pb-2 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-slate-400">Workspace</p>
-        {nav.map((item) => {
-          const active = isActive(pathname, item.href);
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "group flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] transition-all duration-200",
-                active
-                  ? "bg-[#3f7bf7]/[0.08] text-[#1f2a47] shadow-[inset_0_0_0_1px_rgba(63,123,247,0.12)]"
-                  : "text-slate-500 hover:bg-black/[0.03] hover:text-[#1f2a47]",
-              )}
-            >
-              <Icon className={cn("h-4 w-4 shrink-0", active ? "text-[#3f7bf7]" : "text-slate-400 group-hover:text-slate-600")} />
-              <span className="flex-1">{item.label}</span>
-              {item.label === "AI Agents" && (
-                <span className="rounded-full bg-[#3f7bf7]/[0.1] px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] text-[#187adc]">
-                  New
-                </span>
-              )}
-            </Link>
-          );
-        })}
+        {sections.map((section) => (
+          <div key={section.title} className="pb-2">
+            <p className="px-2 pb-1 pt-2 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-slate-400">{section.title}</p>
+            {section.items.map((item) => {
+              const active = isActive(pathname, item.href);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "group flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] transition-all duration-200",
+                    active
+                      ? "bg-[#3f7bf7]/[0.08] text-[#1f2a47] shadow-[inset_0_0_0_1px_rgba(63,123,247,0.12)]"
+                      : "text-slate-500 hover:bg-black/[0.03] hover:text-[#1f2a47]",
+                  )}
+                >
+                  <Icon className={cn("h-4 w-4 shrink-0", active ? "text-[#3f7bf7]" : "text-slate-400 group-hover:text-slate-600")} />
+                  <span className="flex-1">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       <div className="border-t border-black/[0.06] p-3">

@@ -13,7 +13,7 @@ const sections = [
   ["Plans and billing", "Paid plans are billed through Stripe. Plan limits (credits, emails, workflows, seats, etc.) apply based on your active plan. We may change pricing with reasonable notice."],
   ["Acceptable use", "You may not use the service for spam, abuse, illegal activity, unauthorized data access, or to violate third-party rights. Email outreach features must be used in compliance with applicable laws and provider rules."],
   ["AI outputs", "AI-generated outputs may be inaccurate. You are responsible for reviewing outputs before using them in customer-facing or business-critical contexts."],
-  ["Integrations and self-hosted tools", "Third-party and self-hosted tools are provided as integrations or setup guides. You are responsible for hosting, securing and operating external services you deploy."],
+  ["Integrations and electronic signatures", "Third-party services are used under their own terms. E-Sign records a simple electronic signature; you are responsible for checking that this is enough for your document and country."],
   ["Availability and changes", "We may update, improve, or discontinue features. We aim for reliable service but do not guarantee uninterrupted availability."],
   ["Liability", "To the maximum extent permitted by law, AI Automation is provided \"as is\" and our liability is limited to the amount you paid for the service in the relevant period."],
   ["Contact", "Questions about these terms: hello@ai-automation-services.io."],

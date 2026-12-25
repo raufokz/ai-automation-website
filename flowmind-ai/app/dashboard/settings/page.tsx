@@ -24,6 +24,7 @@ export default async function SettingsPage() {
       initialMembers={members}
       planName={plan.name}
       seatLimit={plan.seats}
+      googleSignIn={Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)}
     />
   );
 }

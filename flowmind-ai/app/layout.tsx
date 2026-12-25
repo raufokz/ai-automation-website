@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     "SEO audit",
     "CRM",
     "AI agents",
-    "self-hosted tools",
+    "business tools",
     "SaaS",
   ],
   alternates: { canonical: "/" },

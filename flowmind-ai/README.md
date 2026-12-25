@@ -2,7 +2,7 @@
 
 AI Automation is a full-stack AI automation SaaS built with **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS**, **shadcn/ui-style primitives**, **MySQL/MariaDB (XAMPP)**, **Framer Motion**, **Recharts** and **React Flow**.
 
-It ships with a complete product surface — marketing site, self-hosted auth (password, magic link, Google), dashboard, visual workflow builder, credit metering, chatbots with knowledge training, email campaigns, CRM, AI agents, integrations, analytics, billing and workspace settings.
+It ships with a complete product surface — marketing site, self-hosted auth (password, magic link, Google), dashboard, visual workflow builder, credit metering, chatbots with knowledge training, a live inbox, AI chat, email campaigns, CRM, AI agents, forms, bookings, projects, docs, tables, e-signature, media studio, SEO and website analytics, billing and workspace settings.
 
 > **Important:** this app lives in `ai-automation-ai/`. The repository root also contains an unrelated Flask project; nothing outside this folder is required or modified.
 
@@ -63,7 +63,16 @@ Provider credentials are optional individually. If a capability is missing (for 
 | `/` | Marketing site with hero, feature grid, workflow visual, pricing and FAQ |
 | `/login`, `/signup` | Password + magic link + Google sign-in |
 | `/dashboard` | Overview: KPIs, usage chart, activity feed, recent workflows |
-| `/dashboard/tools` | Tools Hub: real SEO audit, email outreach (Gmail/Brevo), self-hosted repo guides |
+| `/dashboard/tools` | Tools Hub: every built-in tool, plus SEO audit and email outreach (Gmail/Brevo) |
+| `/dashboard/chat` | Private AI assistant with saved conversations (1 credit per answer) |
+| `/dashboard/inbox` | Take over website and Telegram chats from the bot |
+| `/dashboard/forms` | Form builder with public links (`/f/:slug`), CRM, email and workflow actions |
+| `/dashboard/bookings` | Booking pages with a public link and calendar invites |
+| `/dashboard/projects`, `/dashboard/docs` | Task board and timeline; documents with share links |
+| `/dashboard/tables` | Typed tables with search, sorting and CSV import/export |
+| `/dashboard/sign` | Send a document for a simple electronic signature |
+| `/dashboard/studio` | Screen recorder, image generation, voice-over and transcription |
+| `/dashboard/web-analytics` | Page views, visitors and referrers for your own websites |
 | `/dashboard/workflows` | Search/filter, create, duplicate, pause, delete |
 | `/dashboard/workflows/[id]` | React Flow builder, node palette/settings, run logs, templates |
 | `/dashboard/chatbots` | Chatbot inventory, plan-limit meter, create bot |
@@ -71,10 +80,10 @@ Provider credentials are optional individually. If a capability is missing (for 
 | `/dashboard/email` | Campaigns, audience lists, templates, HTML preview, send/schedule |
 | `/dashboard/crm` | Table + pipeline views, contact CRUD, stage moves, AI lead score |
 | `/dashboard/agents` | Agent presets/tools, pause/resume, task runner with step trace |
-| `/dashboard/integrations` | Category filters, env-readiness badges, connect/disconnect |
+| `/dashboard/integrations` | What is set up on this server and how to set up the rest |
 | `/dashboard/analytics` | 7/14-day usage, credit chart, breakdown donut, CSV export |
 | `/dashboard/billing` | Plan cards, usage meters, credit breakdown, invoices, checkout |
-| `/dashboard/settings` | Workspace, profile, members/roles, notifications, export, danger zone |
+| `/dashboard/settings` | Workspace, profile, members/roles, email notifications, export, delete workspace |
 
 Roles are enforced server-side: **owner** and **admin** can invite/remove members and perform destructive actions; **members** are read/use-only for workspace administration.
 
@@ -272,9 +281,9 @@ Limits are enforced server-side:
 
 ## Tools Hub
 
-`/dashboard/tools` is one page for the tools that run natively in this app and the heavier repos that run as separate services.
+`/dashboard/tools` lists every built-in tool. All of them run inside this app; nothing separate has to be installed.
 
-### Native tools (no extra server)
+### SEO audit and email outreach
 
 | Tool | What it really does | Cost |
 | --- | --- | --- |
@@ -294,24 +303,6 @@ Gmail allows roughly **500 recipients/day**; the app cannot raise that provider 
 - One sender per workspace, stored in the `email_accounts` table.
 - SMTP passwords and Brevo API keys are encrypted with AES-256-GCM using `TOOLS_ENCRYPTION_KEY` before insert, and are **never** returned to the browser.
 - The monthly email limit is checked before any message is sent; up to 25 recipients per batch.
-
-### Self-hosted repos
-
-These are full applications, not libraries, so they are **not** bundled into the Next.js process. Each card in the hub has the repo link, docs, requirements and copy-paste setup commands.
-
-| Repo | Category | Runtime |
-| --- | --- | --- |
-| [ComfyUI](https://github.com/Comfy-Org/ComfyUI) | AI images / video | Python + GPU |
-| [VoiceStudio](https://github.com/debpalash/VoiceStudio) | Voice cloning / TTS | Python + GPU (Docker) |
-| [OpenSEO](https://github.com/every-app/open-seo) | SEO research | Node + Postgres (Docker) |
-| [AppFlowy](https://github.com/AppFlowy-IO/AppFlowy) | Docs / wiki | Docker |
-| [OpenWhispr](https://github.com/OpenWhispr/openwhispr) | Dictation | Desktop app |
-| [OpenProject](https://github.com/opf/openproject) | Project management | Docker |
-| [Cal.diy](https://github.com/calcom/cal.diy) | Scheduling | Node + Postgres (Docker) |
-| [Chatwoot](https://github.com/chatwoot/chatwoot) | Support chat | Docker + Postgres + Redis |
-| [Cap](https://github.com/CapSoftware/Cap) | Screen recording | Desktop + Docker server |
-
-Run them locally or on a VPS, then link the running URL from the hub. Native alternatives already in this app: AI chatbots (RAG), AI workflow nodes, AI agents, lead scoring and this email/SEO toolset.
 
 ### Tools Hub API
 
@@ -405,6 +396,12 @@ Each reply costs 1 credit of the bot's workspace and needs an AI key. Visitors a
 | `GET/POST /api/contacts` | List / create contacts |
 | `POST /api/contact` | Public website contact form |
 | `GET/POST /api/public/chat/:key` | Website chat widget |
+| `/api/chat/*` | AI chat threads |
+| `/api/forms/*`, `/api/public/form/:slug` | Form builder and public submissions |
+| `/api/tables/*` | Tables, columns and rows |
+| `/api/sites/*`, `/api/public/analytics` | Websites and the page view beacon (`/a.js`) |
+| `/api/sign/*`, `/api/public/sign/:token` | Signature requests and the signing page |
+| `GET/PATCH /api/notifications` | Email notification preferences |
 | `* /api/hooks/:id` | Workflow trigger URL (secret required) |
 | `GET /api/cron/workflows` | Scheduled workflow worker |
 | `GET/POST /api/public/unsubscribe/:id` | Campaign unsubscribe |
@@ -418,7 +415,7 @@ Each reply costs 1 credit of the bot's workspace and needs an AI key. Visitors a
 | `POST /api/agents/:id/run` | Agent task (10 credits) |
 | `GET/POST /api/members` | List / invite (returns `devLink` when email is unconfigured) |
 | `PATCH/DELETE /api/members/:id` | Change role / remove |
-| `PATCH /api/workspace` | Rename workspace / slug |
+| `PATCH/DELETE /api/workspace` | Rename, or delete the workspace (owner, typed name) |
 | `PATCH /api/profile` | Change display name |
 | `POST /api/billing/checkout` | Stripe Checkout session |
 | `POST /api/billing/webhook` | Stripe events (admin DB client) |
@@ -459,7 +456,7 @@ ai-automation-ai/
 │  ├─ ui/                         # shadcn/ui-style primitives
 │  ├─ dashboard/                  # Shell, sidebar, header, charts
 │  ├─ workflow/                   # React Flow builder
-│  ├─ tools/                      # Tools Hub panels + repo cards
+│  ├─ tools/                      # Tools Hub panels + tool cards
 │  ├─ chatbots/, email/, crm/, agents/, ...
 │  └─ shared/                     # Upgrade dialog, empty states, etc.
 ├─ lib/
@@ -474,7 +471,7 @@ ai-automation-ai/
 │  ├─ campaign-sender.ts          # Brevo delivery
 │  ├─ seo.ts, mailer.ts, tools.ts # Tools Hub: audit, SMTP/Brevo, run log
 │  ├─ templating.ts               # Spintax + merge tags (shared with UI)
-│  ├─ crypto.ts, tools-catalog.ts # Credential encryption + repo guides
+│  ├─ crypto.ts, tools-catalog.ts # Credential encryption + tool list
 │  └─ demo-data.ts, demo-store.ts # Seeded demo mode + localStorage
 ├─ scripts/
 │  ├─ sql/schema.sql              # Full MySQL schema
@@ -535,7 +532,7 @@ Run `npm run typecheck` and `npm run build` first, then `npm start` and verify:
 - [ ] 402 works and no task is recorded when blocked.
 
 **Integrations / analytics / billing / settings**
-- [ ] Integration filters/search work; connect/disconnect persists; env-ready badges reflect configured keys.
+- [ ] Integrations shows which services are set up on the server.
 - [ ] Analytics ranges switch, donut/bar/line charts render, CSV downloads.
 - [ ] Billing: with no Stripe keys, checkout returns `501` and the UI explains what to add.
 - [ ] Settings: rename workspace/slug, update profile, invite/change role/remove member, notification switches, JSON export.
@@ -578,6 +575,8 @@ AI Automation is production-shaped, not a finished multi-year product. The follo
 - **Demo mode** AI output is deterministic/simulated and says so. Demo entities live in `localStorage` and are not shared between browsers.
 - **Billing** handles checkout and subscription status sync. Proration, invoices API and tax handling are delegated to Stripe.
 - **Analytics** is derived from the ledger and stored counters; it is not a separate warehouse.
+- **E-Sign** is a simple electronic signature (name, drawing, time, address, document hash). It is not a certified digital signature.
+- **Website analytics** counts page views and custom events; raw views are kept for 180 days (removed by the workflow cron).
 - No automated test suite is included; the checklist above is the QA contract. Add Playwright/Vitest before a public launch.
 
 ---

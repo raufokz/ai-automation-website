@@ -29,7 +29,7 @@ const columns = [
     links: [
       { label: "SEO audit tool", href: "/tools#seo" },
       { label: "Email sender", href: "/tools#email" },
-      { label: "Open-source studio", href: "/tools#studio" },
+      { label: "All tools", href: "/tools#all" },
       { label: "Documentation", href: "/features#faq" },
       { label: "Status", href: "/changelog" },
     ],

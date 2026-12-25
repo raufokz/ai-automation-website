@@ -10,8 +10,9 @@ export const metadata: Metadata = {
 };
 
 const entries = [
-  { date: "2026-05-14", title: "Braid-inspired redesign, dark mode & SEO pages", items: ["New light Braid-inspired UI across marketing, auth and dashboard", "Dark mode toggle with theme persistence", "Public SEO pages: features, pricing, tools, blog, about, contact, legal", "Expanded self-hosted tools studio catalog", "AI Automation rebrand for ai-automation-services.io"] },
-  { date: "2026-05-10", title: "Tools Hub: SEO Audit & Email Outreach", items: ["Native SEO audit with real on-page checks and scoring", "Email outreach with Gmail SMTP / Brevo, merge tags and spintax", "Send logs, plan limits and credit enforcement", "Self-hosted tools catalog with setup commands"] },
+  { date: "2026-12-24", title: "More tools built in", items: ["AI chat, forms, tables, e-signature and website analytics", "Bookings, live chat inbox, projects, docs, studio and Telegram bots", "Real email notifications and workspace deletion"] },
+  { date: "2026-05-14", title: "Braid-inspired redesign, dark mode & SEO pages", items: ["New light Braid-inspired UI across marketing, auth and dashboard", "Dark mode toggle with theme persistence", "Public SEO pages: features, pricing, tools, blog, about, contact, legal", "AI Automation rebrand for ai-automation-services.io"] },
+  { date: "2026-05-10", title: "Tools Hub: SEO Audit & Email Outreach", items: ["Native SEO audit with real on-page checks and scoring", "Email outreach with Gmail SMTP / Brevo, merge tags and spintax", "Send logs, plan limits and credit enforcement"] },
   { date: "2026-05-01", title: "Core platform", items: ["Visual workflow builder", "AI chatbots with knowledge base", "CRM pipeline and lead scoring", "Email campaigns and analytics", "Stripe billing and workspace credits"] },
 ];
 

@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { firstIssue, workspacePatchSchema } from "@/lib/schemas";
 import { createDbClient } from "@/lib/db/client";
-import { getWorkspaceContext } from "@/lib/workspace";
+import { getWorkspaceContext, listWorkspaces } from "@/lib/workspace";
+import type { RowDataPacket } from "mysql2";
+import { fail, liveWorkspace } from "@/lib/api/guard";
+import { selectWorkspace } from "@/lib/auth/workspace-cookie";
+import { requirePool } from "@/lib/db/pool";
+import { disconnectTelegram } from "@/lib/telegram";
 
 export const dynamic = "force-dynamic";
 
@@ -61,4 +66,36 @@ export async function PATCH(request: Request) {
       createdAt: data.created_at,
     },
   });
+}
+
+/**
+ * Delete the current workspace and everything in it (the database cascades).
+ * Owner only, the name has to be typed, and there must be another workspace to
+ * land in.
+ */
+export async function DELETE(request: Request) {
+  const { ctx, response } = await liveWorkspace();
+  if (!ctx) return response;
+  if (ctx.role !== "owner") return fail("Only the owner can delete a workspace.", 403, "forbidden");
+  const body = (await request.json().catch(() => null)) as { confirm?: unknown } | null;
+  if (body?.confirm !== ctx.workspace.name) return fail("Type the workspace name exactly to confirm.");
+
+  const next = (await listWorkspaces(ctx.user.id)).find((item) => item.id !== ctx.workspace.id && !item.invited);
+  if (!next) return fail("This is your only workspace. Create another one first, then delete this one.", 409, "last_workspace");
+
+  const pool = requirePool();
+  const [paid] = await pool.query<RowDataPacket[]>(
+    `SELECT id FROM subscriptions WHERE workspace_id = ? AND stripe_subscription_id IS NOT NULL
+      AND status IN ('active', 'trialing', 'past_due') LIMIT 1`,
+    [ctx.workspace.id],
+  );
+  if (paid.length) return fail("Cancel the paid plan under Billing first, so you are not charged again.", 409, "subscription_active");
+
+  // Telegram keeps calling a webhook until it is told to stop.
+  const [bots] = await pool.query<RowDataPacket[]>("SELECT chatbot_id FROM chat_channels WHERE workspace_id = ?", [ctx.workspace.id]);
+  for (const bot of bots) await disconnectTelegram(String(bot.chatbot_id)).catch(() => {});
+
+  await pool.query("DELETE FROM workspaces WHERE id = ?", [ctx.workspace.id]);
+  await selectWorkspace(next.id);
+  return NextResponse.json({ ok: true });
 }

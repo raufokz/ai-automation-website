@@ -32,7 +32,7 @@ export default async function ToolsPage(props: { searchParams: Promise<{ tab?: s
 
   return (
     <ToolsHub
-      initialTab={["seo", "email", "media", "repos"].includes(tab ?? "") ? tab! : "seo"}
+      initialTab={["all", "seo", "email"].includes(tab ?? "") ? tab! : "all"}
       demo={ctx.demo}
       role={ctx.role}
       planId={ctx.workspace.planId}

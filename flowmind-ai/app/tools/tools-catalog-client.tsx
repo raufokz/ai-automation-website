@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Check, Mail, Search, ExternalLink } from "lucide-react";
+import { ArrowUpRight, Check, Mail, Search } from "lucide-react";
 import { NATIVE_TOOLS } from "@/lib/tools-catalog";
-import { RepoGrid } from "@/components/tools/repo-grid";
+import { ToolGrid } from "@/components/tools/tool-grid";
 import { Reveal } from "@/components/marketing/reveal";
 import { Button } from "@/components/ui/button";
 
@@ -38,7 +38,7 @@ export function ToolsCatalogClient() {
                     </ul>
                     <div className="mt-6">
                       <Button asChild className="braid-cta h-10 rounded-full px-5">
-                        <Link href={tool.id === "seo" ? "/signup" : "/signup"}>Use {tool.name} <ArrowUpRight className="h-4 w-4" /></Link>
+                        <Link href="/signup">Use {tool.name} <ArrowUpRight className="h-4 w-4" /></Link>
                       </Button>
                     </div>
                   </div>
@@ -49,24 +49,18 @@ export function ToolsCatalogClient() {
         </div>
       </section>
 
-      <section id="studio" className="bg-[#f9fafb] py-20 sm:py-24">
+      <section id="all" className="bg-[#f9fafb] py-20 sm:py-24">
         <div className="container">
           <Reveal>
             <div className="max-w-3xl">
-              <div className="braid-kicker mb-5">Open-source studio</div>
-              <h2 className="font-display text-[32px] font-medium tracking-[-0.04em] text-[#1f2a47] sm:text-[46px]">The self-hosted tools studio.</h2>
-              <p className="mt-4 text-[15px] leading-relaxed text-slate-500">A curated catalog of powerful open-source apps you can self-host and connect to your AI Automation workflows. Each card includes the repo, setup commands, and how to connect it.</p>
+              <div className="braid-kicker mb-5">All tools</div>
+              <h2 className="font-display text-[32px] font-medium tracking-[-0.04em] text-[#1f2a47] sm:text-[46px]">One account, every tool.</h2>
+              <p className="mt-4 text-[15px] leading-relaxed text-slate-500">Automation, customers, work, media and growth tools that run in your browser. Nothing extra to install.</p>
             </div>
           </Reveal>
           <div className="mt-10">
-            <RepoGrid />
+            <ToolGrid signup />
           </div>
-          <Reveal delay={0.05}>
-            <div className="mt-10 rounded-[24px] border border-black/[0.07] bg-white p-6 text-[13px] text-slate-600 sm:p-8">
-              <p className="font-medium text-[#1f2a47]">Honest note</p>
-              <p className="mt-2 leading-relaxed">These are external open-source projects, not features bundled into this app. AI Automation gives you a central place to discover them, copy setup commands, and connect them to your workflows.</p>
-            </div>
-          </Reveal>
         </div>
       </section>
     </>

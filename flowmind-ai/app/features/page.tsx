@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "Features — AI workflows, chatbots, CRM, email & SEO tools",
   description:
-    "Explore AI Automation features: visual workflow builder, RAG chatbots, email outreach, CRM, AI agents, SEO audit and a self-hosted tools studio. Built for real business growth.",
+    "Explore AI Automation features: visual workflow builder, RAG chatbots, email outreach, CRM, AI agents, SEO tools, projects, docs, bookings and more. Built for real business growth.",
   alternates: { canonical: "/features" },
   openGraph: { title: "Features — AI Automation", description: "Everything you need to automate growth: workflows, chatbots, email, CRM, agents and SEO.", url: "/features" },
 };

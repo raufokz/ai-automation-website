@@ -3,24 +3,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  AlertTriangle,
   Bell,
-  Briefcase,
   Check,
   Crown,
   Download,
   KeyRound,
   Loader2,
-  Mail,
   Plus,
   Save,
   Settings,
-  ShieldCheck,
   Sparkles,
   Trash2,
   UserPlus,
   Users,
-  Zap,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +36,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { DeleteWorkspace } from "@/components/settings/delete-workspace";
+import { NotificationCard } from "@/components/settings/notification-card";
 import { PasswordCard } from "@/components/settings/password-card";
 import { deleteDemoItem, DEMO_STORAGE_KEYS, loadDemoCollection, saveDemoItem } from "@/lib/demo-store";
 import { cn, formatDate, formatNumber, initials, percent, slugify } from "@/lib/utils";
@@ -63,44 +60,6 @@ interface ApiError {
 const WORKSPACE_KEY = "ai-automation.demo.workspace.v1";
 const PROFILE_KEY = "ai-automation.demo.profile.v1";
 
-const notificationOptions = [
-  {
-    key: "workflow_failures",
-    title: "Workflow failure alerts",
-    description: "Owners are emailed when a webhook, form or scheduled run fails (at most hourly per workflow).",
-    icon: AlertTriangle,
-  },
-  {
-    key: "credits",
-    title: "Low credit alerts",
-    description: "Warn me at 80% usage and again when credits are exhausted.",
-    icon: Zap,
-  },
-  {
-    key: "product_updates",
-    title: "Product updates",
-    description: "New nodes, integrations and AI model upgrades, once a week.",
-    icon: Sparkles,
-  },
-  {
-    key: "weekly_digest",
-    title: "Weekly performance digest",
-    description: "Runs, credits, messages and revenue impact every Monday.",
-    icon: Briefcase,
-  },
-  {
-    key: "campaign_reports",
-    title: "Campaign delivery reports",
-    description: "A summary after each broadcast or sequence finishes.",
-    icon: Mail,
-  },
-  {
-    key: "agent_tasks",
-    title: "Agent task summaries",
-    description: "Review what each AI agent completed and what needs a human.",
-    icon: ShieldCheck,
-  },
-] as const;
 
 
 
@@ -118,6 +77,7 @@ export function SettingsView({
   initialMembers,
   planName,
   seatLimit,
+  googleSignIn,
 }: {
   demo: boolean;
   role: MemberRole;
@@ -126,6 +86,7 @@ export function SettingsView({
   initialMembers: MemberItem[];
   planName: string;
   seatLimit: number | null;
+  googleSignIn: boolean;
 }) {
   const router = useRouter();
   const canManage = role !== "member";
@@ -524,18 +485,10 @@ export function SettingsView({
             <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-md text-[11px] leading-relaxed text-muted-foreground">
                 {isOwner
-                  ? "For safety, workspace deletion is confirmed by support so an accidental click cannot destroy your data."
-                  : "Only the workspace owner can request deletion."}
+                  ? "You will be asked to type the workspace name. Deleted data cannot be brought back."
+                  : "Only the workspace owner can delete it."}
               </p>
-              <Button
-                variant="outline"
-                size="sm"
-                className="border-red-400/20 text-red-300 hover:border-red-400/40 hover:bg-red-500/10"
-                disabled={!isOwner}
-                onClick={() => toast.info("Contact support to schedule workspace deletion. No data was changed.")}
-              >
-                <Trash2 className="h-3.5 w-3.5" /> Delete workspace
-              </Button>
+              <DeleteWorkspace name={workspace.name} disabled={demo || !isOwner} />
             </CardContent>
           </Card>
         </TabsContent>
@@ -608,16 +561,9 @@ export function SettingsView({
                   detail: demo ? "Available once MySQL is connected." : "Enabled for your account.",
                   ready: !demo,
                 },
-                {
-                  label: "Google OAuth",
-                  detail: demo ? "Configure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET." : "Set up in Google Cloud Console.",
-                  ready: false,
-                },
-                {
-                  label: "Two-factor authentication",
-                  detail: "Use your identity provider's MFA policy for now.",
-                  ready: false,
-                },
+                ...(googleSignIn
+                  ? [{ label: "Google sign-in", detail: "Sign in with the Google account that has this email.", ready: true }]
+                  : []),
               ].map((item) => (
                 <div
                   key={item.label}
@@ -793,35 +739,7 @@ export function SettingsView({
         {/* Notifications                                               */}
         {/* ---------------------------------------------------------- */}
         <TabsContent value="notifications" className="space-y-4">
-          <Card>
-            <CardHeader className="flex-row items-start justify-between space-y-0">
-              <div>
-                <CardTitle>Email notifications</CardTitle>
-                <CardDescription>
-                  What AI Automation sends to {user.email}. Delivery needs a configured email provider.
-                </CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-1">
-              {notificationOptions.map((option) => (
-                <div
-                  key={option.key}
-                  className="flex items-start gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-[#fbfbfc]"
-                >
-                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-black/[0.08] bg-[#f9fafb]">
-                    <option.icon className="h-3.5 w-3.5 text-[#187adc]" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium">{option.title}</p>
-                    <p className="text-[10px] leading-relaxed text-muted-foreground">{option.description}</p>
-                  </div>
-                  <Badge variant={option.key === "workflow_failures" ? "success" : "secondary"} className="shrink-0 text-[9px]">
-                    {option.key === "workflow_failures" ? "On for owners" : "Coming soon"}
-                  </Badge>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+          <NotificationCard demo={demo} canManage={canManage} email={user.email} />
 
           <Card>
             <CardHeader>

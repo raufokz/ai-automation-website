@@ -6,6 +6,7 @@ import { mailConfigured, sendWorkflowFailureEmail } from "./auth/mail";
 import { createDbClient } from "./db/client";
 import { consumeCreditsTx } from "./db/credits";
 import { requirePool } from "./db/pool";
+import { notificationPrefs } from "./notify";
 import { CREDIT_COSTS } from "./plans";
 import { rateLimited } from "./rate-limit";
 import { runWorkflow, type ResumeState } from "./run-workflow";
@@ -135,7 +136,12 @@ export async function runTriggeredWorkflow({
   });
 
   // At most one alert per workflow per hour, however often it is triggered.
-  if (result.status === "failed" && mailConfigured() && !rateLimited(`alert:${workflow.id}`, 1, 3600)) {
+  if (
+    result.status === "failed" &&
+    mailConfigured() &&
+    (await notificationPrefs(workspaceId)).workflow_failures &&
+    !rateLimited(`alert:${workflow.id}`, 1, 3600)
+  ) {
     const [owners] = await requirePool().query<RowDataPacket[]>(
       `SELECT u.email FROM members m JOIN users u ON u.id = m.user_id
         WHERE m.workspace_id = ? AND m.role = 'owner' AND m.status = 'active' LIMIT 5`,

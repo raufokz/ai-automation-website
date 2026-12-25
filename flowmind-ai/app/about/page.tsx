@@ -35,7 +35,7 @@ export default function AboutPage() {
                 <div className="braid-kicker mb-5">Our mission</div>
                 <h2 className="font-display text-[32px] font-medium tracking-[-0.04em] text-[#1f2a47] sm:text-[46px]">Make automation useful, not complicated.</h2>
                 <p className="mt-5 text-[15px] leading-relaxed text-slate-600">Most teams don't need more software. They need their existing work to move faster. AI Automation brings the core growth tools into one workspace: automate lead handling, reply with AI chatbots, run outreach, audit SEO, and track everything in a CRM.</p>
-                <p className="mt-4 text-[15px] leading-relaxed text-slate-600">We also believe in honest software. When a tool runs natively, we run it. When a tool is a self-hosted open-source app, we give you the setup and connect it — we don't pretend it's magically bundled inside the browser.</p>
+                <p className="mt-4 text-[15px] leading-relaxed text-slate-600">We also believe in honest software. Every tool we list runs inside your account, and when something needs a key or a setting before it can work, we say so instead of pretending it did the job.</p>
               </div>
             </Reveal>
             <Reveal delay={0.08}>

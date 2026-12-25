@@ -14,7 +14,7 @@ const faqs = [
   },
   {
     q: "Which AI models can I use?",
-    a: "On a self-hosted install, add a free Groq or Google Gemini key, an OpenRouter key, a local Ollama, or your own OpenAI key. Credits still apply per workspace so usage stays under control.",
+    a: "Add a free Groq or Google Gemini key, an OpenRouter key, a local Ollama, or your own OpenAI key in the server settings. Credits still apply per workspace so usage stays under control.",
   },
   {
     q: "What happens when I run out of credits?",

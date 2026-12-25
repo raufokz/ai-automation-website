@@ -131,7 +131,7 @@ export default async function DashboardOverviewPage() {
           icon={Mail}
           tone="fuchsia"
           trend={ctx.demo ? -4 : undefined}
-          trendLabel={ctx.demo ? `${stats.openRate || 58.9}% open rate` : "delivered to date"}
+          trendLabel={ctx.demo ? `${stats.openRate || 58.9}% open rate` : stats.openRate ? `${stats.openRate}% opened` : "delivered to date"}
         />
       </div>
 

@@ -18,9 +18,9 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmailPanel } from "@/components/tools/email-panel";
 import { KeywordTools } from "@/components/tools/keyword-tools";
-import { RepoGrid } from "@/components/tools/repo-grid";
 import { SeoPanel } from "@/components/tools/seo-panel";
-import { TOOL_PRICING } from "@/lib/tools-catalog";
+import { ToolGrid } from "@/components/tools/tool-grid";
+import { BUILT_IN_TOOLS, TOOL_PRICING } from "@/lib/tools-catalog";
 import type {
   EmailAccountSummary,
   OutreachSendSummary,
@@ -171,12 +171,10 @@ export function ToolsHub({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg font-semibold">Tools Hub</h1>
-              <Badge variant="success">Native tools live</Badge>
               {demo ? <Badge variant="warning">Demo workspace</Badge> : null}
             </div>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-              Run real SEO audits and real email outreach from one page, then connect the heavier
-              self-hosted AI stack with copy-paste setup guides.
+              Every tool here works inside this website. Open one below, or run an SEO audit and email outreach right on this page.
             </p>
           </div>
           <Button asChild variant="outline" size="sm">
@@ -208,29 +206,25 @@ export function ToolsHub({
           detail="Stored runs this workspace"
           tone="amber"
         />
-        <StatCard
-          icon={Boxes}
-          label="Self-hosted repos"
-          value="9"
-          detail="Guides + setup commands"
-        />
+        <StatCard icon={Boxes} label="Built-in tools" value={String(BUILT_IN_TOOLS.length)} detail="All run inside this website" />
       </div>
 
       <Tabs key={initialTab} defaultValue={initialTab} className="space-y-4">
         <TabsList className="grid w-full grid-cols-2 gap-1 sm:inline-flex sm:w-auto">
+          <TabsTrigger value="all">
+            <Boxes /> All tools
+          </TabsTrigger>
           <TabsTrigger value="seo">
             <Search /> SEO Audit
           </TabsTrigger>
           <TabsTrigger value="email">
             <Mail /> Email Outreach
           </TabsTrigger>
-          <TabsTrigger value="media">
-            <Sparkles /> AI & Media
-          </TabsTrigger>
-          <TabsTrigger value="repos">
-            <Boxes /> Self-hosted repos
-          </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="all" className="mt-0">
+          <ToolGrid />
+        </TabsContent>
 
         <TabsContent value="seo" className="mt-0">
           <SeoPanel demo={demo} creditCost={3} remaining={credits.remaining} recent={seoRuns} />
@@ -250,70 +244,6 @@ export function ToolsHub({
           />
         </TabsContent>
 
-        <TabsContent value="media" className="mt-0 space-y-4">
-          <Card className="border-violet-400/15 bg-violet-500/[0.04]">
-            <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="text-xs text-muted-foreground">
-                <p className="font-medium text-foreground">AI images/video, voice and screen recordings need a GPU or desktop app.</p>
-                <p className="mt-0.5">
-                  ComfyUI, VoiceStudio and Cap are separate applications. Start them locally, then link
-                  them here — the setup commands below are ready to copy.
-                </p>
-              </div>
-              <Badge variant="violet">External runtime</Badge>
-            </CardContent>
-          </Card>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#5f5fd0]" /> Native AI that already works
-                </CardTitle>
-                <CardDescription>AI features in the rest of the dashboard.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {[
-                  { label: "AI chatbots with RAG documents", href: "/dashboard/chatbots" },
-                  { label: "AI workflow nodes", href: "/dashboard/workflows" },
-                  { label: "AI agents with task history", href: "/dashboard/agents" },
-                  { label: "AI lead scoring in CRM", href: "/dashboard/crm" },
-                ].map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="flex items-center justify-between rounded-lg border border-black/[0.06] bg-[#fbfbfc] px-3 py-2 text-xs text-muted-foreground transition-colors hover:border-white/[0.12] hover:text-[#1f2a47]"
-                  >
-                    {item.label}
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
-                ))}
-                <p className="pt-1 text-[11px] text-muted-foreground">
-                  Needs a free GROQ_API_KEY or GEMINI_API_KEY in the environment. Without one, AI actions
-                  say so and are never charged.
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle>How to add GPU media tools</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2 text-[11px] leading-relaxed text-muted-foreground">
-                <p><span className="text-foreground/80">1.</span> Copy the setup commands from a repo card.</p>
-                <p><span className="text-foreground/80">2.</span> Run it on a machine with a GPU (or a GPU VPS).</p>
-                <p><span className="text-foreground/80">3.</span> Note the local URL/port shown by the app.</p>
-                <p><span className="text-foreground/80">4.</span> Use that URL in AI Automation HTTP workflow nodes or paste generated assets into campaigns.</p>
-                <div className="rounded-lg border border-amber-400/20 bg-amber-500/[0.06] p-2.5 text-amber-800">
-                  Heavy repos are not bundled into this Next.js app. Running them separately is what makes them reliable.
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-          <RepoGrid />
-        </TabsContent>
-
-        <TabsContent value="repos" className="mt-0">
-          <RepoGrid />
-        </TabsContent>
       </Tabs>
 
       <Card>
