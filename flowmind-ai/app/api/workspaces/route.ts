@@ -38,6 +38,6 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ message: "Please sign in again." }, { status: 401 });
 
   const workspaceId = await createWorkspace(user, parsed.data.name);
-  selectWorkspace(workspaceId);
+  await selectWorkspace(workspaceId);
   return NextResponse.json({ workspaceId }, { status: 201 });
 }

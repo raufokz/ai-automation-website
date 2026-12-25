@@ -16,7 +16,8 @@ export const maxDuration = 60;
  * Preflight happens before the model call. Connected mode records the task and
  * updates the agent counters; demo mode returns simulated tool traces.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
 
   const body = await request.json().catch(() => null);

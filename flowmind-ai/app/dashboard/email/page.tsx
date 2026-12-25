@@ -9,8 +9,9 @@ export const metadata: Metadata = { title: "Email Campaigns" };
 export default async function EmailPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const query = await searchParams;
   const ctx = await getWorkspaceContext();
   const [campaigns, lists, sentThisMonth] = await Promise.all([
     getCampaigns(ctx),
@@ -27,7 +28,7 @@ export default async function EmailPage({
       planName={plan.name}
       emailLimit={plan.emails}
       sentThisMonth={sentThisMonth}
-      openNew={searchParams.new === "1"}
+      openNew={query.new === "1"}
     />
   );
 }

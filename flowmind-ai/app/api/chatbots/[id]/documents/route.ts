@@ -13,7 +13,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /** GET /api/chatbots/:id/documents — list knowledge sources. */
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
   const documents = await getChatbotDocuments(ctx, params.id);
   return NextResponse.json({ documents, demo: ctx.demo });
@@ -26,7 +27,8 @@ export async function GET(_request: Request, { params }: { params: { id: string 
  * ingestion. The embedding job costs 3 credits and is blocked before any
  * parsing when the workspace cannot afford it.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
 
   if (!(await botExists(ctx, params.id))) {
@@ -158,7 +160,8 @@ export async function POST(request: Request, { params }: { params: { id: string 
 }
 
 /** DELETE /api/chatbots/:id/documents?documentId=... */
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
   const documentId = new URL(request.url).searchParams.get("documentId");
   if (!documentId) {

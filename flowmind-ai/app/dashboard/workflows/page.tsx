@@ -10,8 +10,9 @@ export const metadata: Metadata = { title: "Workflows" };
 export default async function WorkflowsPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const query = await searchParams;
   const ctx = await getWorkspaceContext();
   const workflows = await getWorkflows(ctx);
   const plan = planFor(ctx.workspace.planId);
@@ -23,7 +24,7 @@ export default async function WorkflowsPage({
       planName={plan.name}
       workflowLimit={plan.workflows}
       templates={TEMPLATE_SUMMARIES}
-      openNew={searchParams.new === "1"}
+      openNew={query.new === "1"}
     />
   );
 }

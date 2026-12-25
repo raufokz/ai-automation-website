@@ -9,8 +9,9 @@ export const metadata: Metadata = { title: "AI Agents" };
 export default async function AgentsPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const query = await searchParams;
   const ctx = await getWorkspaceContext();
   const [agents, tasks] = await Promise.all([getAgents(ctx), getAgentTasks(ctx)]);
   const plan = planFor(ctx.workspace.planId);
@@ -23,7 +24,7 @@ export default async function AgentsPage({
       role={ctx.role}
       planName={plan.name}
       agentLimit={plan.agents}
-      openNew={searchParams.new === "1"}
+      openNew={query.new === "1"}
     />
   );
 }

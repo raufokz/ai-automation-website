@@ -27,6 +27,6 @@ export async function POST(request: Request) {
       [session.id, target.id],
     );
   }
-  selectWorkspace(target.id);
+  await selectWorkspace(target.id);
   return NextResponse.json({ ok: true });
 }

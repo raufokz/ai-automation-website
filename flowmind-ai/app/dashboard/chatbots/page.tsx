@@ -9,8 +9,9 @@ export const metadata: Metadata = { title: "Chatbots" };
 export default async function ChatbotsPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const query = await searchParams;
   const ctx = await getWorkspaceContext();
   const [chatbots] = await Promise.all([getChatbots(ctx)]);
   const plan = planFor(ctx.workspace.planId);
@@ -21,7 +22,7 @@ export default async function ChatbotsPage({
       demo={ctx.demo}
       planName={plan.name}
       chatbotLimit={plan.chatbots}
-      openNew={searchParams.new === "1"}
+      openNew={query.new === "1"}
     />
   );
 }

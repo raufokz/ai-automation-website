@@ -19,7 +19,8 @@ export const maxDuration = 60;
  * and charged only after a response is produced. Connected mode persists the
  * conversation and both messages; demo mode returns a clearly simulated reply.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
 
   const body = await request.json().catch(() => null);

@@ -20,7 +20,8 @@ export const maxDuration = 60;
  * 2. Return 402 before any provider call when the workspace is short.
  * 3. Only charge for AI nodes that actually executed successfully.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
 
   const body = await request.json().catch(() => ({}));

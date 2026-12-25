@@ -38,27 +38,32 @@
     "framer-motion": "^11.18.2",
     "lucide-react": "^0.468.0",
     "mysql2": "^3.26.6",
-    "next": "14.2.30",
+    "next": "15.5.31",
     "next-themes": "^0.4.6",
     "nodemailer": "^10.6.6",
     "pdf-parse": "^1.1.1",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "recharts": "^2.15.4",
     "sonner": "^1.7.1",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
     "zod": "^3.24.1"
   },
+  "overrides": {
+    "recharts": {
+      "react-is": "^19.3.1"
+    }
+  },
   "devDependencies": {
     "@types/node": "^22.10.5",
     "@types/nodemailer": "^8.0.2",
     "@types/pdf-parse": "^1.1.4",
-    "@types/react": "^18.3.18",
-    "@types/react-dom": "^18.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.20",
     "eslint": "^8.57.1",
-    "eslint-config-next": "14.2.30",
+    "eslint-config-next": "15.5.31",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.23.16",

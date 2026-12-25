@@ -73,13 +73,15 @@ export function OPTIONS() {
   return new Response(null, { status: 204, headers: CORS });
 }
 
-export async function GET(_request: Request, { params }: { params: { key: string } }) {
+export async function GET(_request: Request, props: { params: Promise<{ key: string }> }) {
+  const params = await props.params;
   const bot = await findLiveBot(params.key);
   if (!bot) return reply({ error: "not_found", message: "This assistant is not available." }, 404);
   return reply({ name: bot.name });
 }
 
-export async function POST(request: Request, { params }: { params: { key: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ key: string }> }) {
+  const params = await props.params;
   if (
     rateLimited(`widget:${params.key}:${callerIp(request)}`, 15, 60) ||
     rateLimited(`widget:${params.key}`, 300, 3600)

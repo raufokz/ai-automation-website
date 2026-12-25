@@ -28,7 +28,8 @@ function mapCampaign(row: any): Campaign {
   };
 }
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
 
   let json: unknown;
@@ -99,7 +100,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   return NextResponse.json({ campaign: mapCampaign(data) });
 }
 
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
   if (ctx.role !== "owner" && ctx.role !== "admin") {
     return NextResponse.json({ error: "forbidden", message: "Only owners and admins can delete campaigns." }, { status: 403 });

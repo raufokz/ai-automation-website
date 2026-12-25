@@ -14,7 +14,8 @@ interface MemberRecord {
   status: "active" | "invited";
 }
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
   if (ctx.role === "member") {
     return NextResponse.json({ error: "forbidden", message: "Only owners and admins can change roles." }, { status: 403 });
@@ -102,7 +103,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   });
 }
 
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
   if (ctx.role === "member") {
     return NextResponse.json({ error: "forbidden", message: "Only owners and admins can remove members." }, { status: 403 });

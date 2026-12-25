@@ -6,7 +6,8 @@ import { getWorkspaceContext } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Workflow builder" };
 
-export default async function WorkflowBuilderPage({ params }: { params: { id: string } }) {
+export default async function WorkflowBuilderPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
   const isNew = params.id === "new";
   const workflow = isNew ? null : await getWorkflow(ctx, params.id);

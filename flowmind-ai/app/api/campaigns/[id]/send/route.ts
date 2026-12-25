@@ -16,7 +16,8 @@ export const maxDuration = 60;
  * The monthly plan email allowance is checked before delivery. Demo sends are
  * simulated and labelled as such; connected sends require Brevo credentials.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
 
   const body = await request.json().catch(() => ({}));

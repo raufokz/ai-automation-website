@@ -28,7 +28,8 @@ function mapChatbot(row: any): Chatbot {
   };
 }
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
 
   let json: unknown;
@@ -98,7 +99,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   return NextResponse.json({ chatbot: mapChatbot(data) });
 }
 
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
 
   if (ctx.role !== "owner" && ctx.role !== "admin") {

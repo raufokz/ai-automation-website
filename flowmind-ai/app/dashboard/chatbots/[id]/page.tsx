@@ -7,7 +7,8 @@ import { getWorkspaceContext } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Chatbot builder" };
 
-export default async function ChatbotBuilderPage({ params }: { params: { id: string } }) {
+export default async function ChatbotBuilderPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
   const chatbot = await getChatbot(ctx, params.id);
 

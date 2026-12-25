@@ -77,7 +77,8 @@ async function readPayload(request: Request): Promise<Record<string, unknown> | 
   }
 }
 
-async function handle(request: Request, { params }: { params: { id: string } }) {
+async function handle(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   if (rateLimited(`hook-ip:${callerIp(request)}`, 120, 60)) return reply({ error: "rate_limited" }, 429);
   if (!isDbConfigured()) return reply({ error: "unavailable" }, 503);
 

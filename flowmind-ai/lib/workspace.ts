@@ -60,7 +60,7 @@ export async function getWorkspaceContext(): Promise<WorkspaceContext> {
 
   const sessionUserId = sessionUser.id;
   const pool = requirePool();
-  const preferred = cookies().get(WORKSPACE_COOKIE)?.value ?? "";
+  const preferred = (await cookies()).get(WORKSPACE_COOKIE)?.value ?? "";
 
   async function loadMembership() {
     const [rows] = await pool.query<MembershipRow[]>(

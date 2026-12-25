@@ -15,7 +15,8 @@ export const maxDuration = 60;
  * POST /api/contacts/:id/score — AI lead scoring (2 credits).
  * The balance is checked before the model call and charged after success.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
   const body = await request.json().catch(() => ({}));
   const snapshot = contactScoreSchema.safeParse(body).success

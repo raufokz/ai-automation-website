@@ -1,6 +1,6 @@
 # AI Automation
 
-AI Automation is a full-stack AI automation SaaS built with **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS**, **shadcn/ui-style primitives**, **MySQL/MariaDB (XAMPP)**, **Framer Motion**, **Recharts** and **React Flow**.
+AI Automation is a full-stack AI automation SaaS built with **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS**, **shadcn/ui-style primitives**, **MySQL/MariaDB (XAMPP)**, **Framer Motion**, **Recharts** and **React Flow**.
 
 It ships with a complete product surface — marketing site, self-hosted auth (password, magic link, Google), dashboard, visual workflow builder, credit metering, chatbots with knowledge training, email campaigns, CRM, AI agents, integrations, analytics, billing and workspace settings.
 
@@ -82,7 +82,7 @@ Roles are enforced server-side: **owner** and **admin** can invite/remove member
 
 ## Tech stack
 
-- **Framework:** Next.js 14.2 App Router, React 18, TypeScript 5
+- **Framework:** Next.js 15.5 App Router, React 19, TypeScript 5
 - **Styling:** Tailwind CSS 3, custom dark indigo/violet theme, glassmorphism, Inter Variable
 - **UI:** hand-written shadcn/ui-style primitives under `components/ui/` (Radix UI)
 - **Animation:** Framer Motion

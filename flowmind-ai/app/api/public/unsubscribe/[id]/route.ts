@@ -23,7 +23,8 @@ export function GET() {
   );
 }
 
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   if (rateLimited(`unsubscribe:${callerIp(request)}`, 20, 600)) return page("<p>Please try again later.</p>", 429);
   if (!isDbConfigured()) return page("<p>This link is not available right now.</p>", 503);
 

@@ -66,13 +66,13 @@ export async function createSession(userId: string, meta: { userAgent?: string; 
     ],
   );
 
-  cookies().set(SESSION_COOKIE, token, cookieOptions(SESSION_TTL_DAYS * 86_400));
+  (await cookies()).set(SESSION_COOKIE, token, cookieOptions(SESSION_TTL_DAYS * 86_400));
   return { token, expiresAt };
 }
 
 /** Resolve the signed-in user from the session cookie, or null. */
 export async function getSessionUser(): Promise<SessionUser | null> {
-  const token = cookies().get(SESSION_COOKIE)?.value;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
 
   const [rows] = await requirePool().query<SessionUserRow[]>(
@@ -98,11 +98,11 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
 /** Delete the current session row (if any) and clear the cookie. */
 export async function destroyCurrentSession() {
-  const token = cookies().get(SESSION_COOKIE)?.value;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (token) {
     await requirePool().query("DELETE FROM sessions WHERE token_hash = ?", [hashToken(token)]);
   }
-  cookies().set(SESSION_COOKIE, "", { ...cookieOptions(0), maxAge: 0 });
+  (await cookies()).set(SESSION_COOKIE, "", { ...cookieOptions(0), maxAge: 0 });
 }
 
 /** Remove expired sessions; called opportunistically by the auth routes. */

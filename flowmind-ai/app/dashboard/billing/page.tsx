@@ -32,8 +32,9 @@ function demoInvoices(planName: string, price: number) {
 export default async function BillingPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const query = await searchParams;
   const ctx = await getWorkspaceContext();
   const plan = planFor(ctx.workspace.planId);
 
@@ -47,8 +48,8 @@ export default async function BillingPage({
     getDashboardData(ctx),
   ]);
 
-  const checkoutStatus = typeof searchParams.checkout === "string" ? searchParams.checkout : undefined;
-  const upgradeParam = typeof searchParams.upgrade === "string" ? searchParams.upgrade : undefined;
+  const checkoutStatus = typeof query.checkout === "string" ? query.checkout : undefined;
+  const upgradeParam = typeof query.upgrade === "string" ? query.upgrade : undefined;
 
   return (
     <BillingView

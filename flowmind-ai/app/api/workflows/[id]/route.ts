@@ -12,7 +12,8 @@ const WORKFLOW_COLUMNS =
   "id, name, description, status, definition, run_count, success_rate, credits_used, updated_at";
 
 /** Update name, description, status or the graph definition. */
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
 
   let json: unknown;
@@ -105,7 +106,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
 }
 
 /** Delete a workflow. Only owners and admins can do this. */
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getWorkspaceContext();
 
   if (ctx.role !== "owner" && ctx.role !== "admin") {
